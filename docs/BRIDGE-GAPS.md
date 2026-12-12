@@ -39,6 +39,6 @@ common tool beats one that only converts rare metadata.
 
 A bridge must be a **pure, verifiable transformation**. Anything that needs
 external state — repo owner, auth token, an upload — is an orchestration recipe
-(`bridges/recipes/local-to-repo.md`), not a data bridge. Anything that decides
+(`chains/local-to-repo.json` and its rendered `recipes/local-to-repo.md`), not a data bridge. Anything that decides
 whether a value *may* cross a scope boundary is a policy gate
 (`text-scope-adapter`), not a function.

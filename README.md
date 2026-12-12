@@ -69,6 +69,11 @@ node tools/render-recipe.mjs chains/local-to-repo.json # renders an agent recipe
   installation to refresh. The scanner needs a DSH environment and its own
   `raw/` snapshots, which are intentionally not committed (they describe one
   machine's installed toolset, connected connectors and enabled skills).
+- **The scanner evaluates static literals from installed packages.** Output
+  schemas are recovered with `new Function` over object/array literals and the
+  local or imported constants they reference (never over tool execution). That
+  makes installed package source a trust boundary: run `npm run scan` only
+  against an installation you trust.
 - Side-effect levels are declarative and partly heuristic (MCP tools are
   classified by name); treat `unknown` as riskier than `local-write`.
 

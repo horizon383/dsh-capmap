@@ -1,12 +1,12 @@
 # Publishing checklist
 
-This directory is prepared as a repository: files, tests, license, CI workflow.
-It has **no `.git` directory**: the machine that assembled it has no `git`
-binary. Nothing here has a remote, a credential, or a pushed commit.
+This directory is a git repository with `origin` configured; the commit history
+is already split by theme. Never commit a credential. The commands below cover
+re-creating the history from scratch and publishing future changes.
 
-## 0. Create the local history first
+## 0. If you ever need to recreate the local history
 
-Run this once in the repository root (4 semantic commits):
+The repository already has this history; the recipe is kept for recovery only.
 
 ```bash
 git init -b main
@@ -96,6 +96,8 @@ Optionally create a GitHub Release from the tag and paste the highlights from
 3. **Sanitation survived.** In the clone:
    - `git grep -niE 'admin[a-z]*'` → no matches;
    - `git grep -nE 'link[a-z]*:'` → no install-spec matches;
+   - `git grep -nE '[A-Za-z]:[\\/]' -- capabilities.json` → no drive-letter
+     absolute paths;
    - `git grep -n "@deepseek-ai"` only matches package names, never a
      `node_modules/...` path;
    - no `raw/` directory is present.
@@ -107,7 +109,8 @@ Optionally create a GitHub Release from the tag and paste the highlights from
 
 ## Notes
 
-- No remote is configured and nothing was pushed from this workspace.
+- The repository already has an `origin` remote. Credentials are never stored in
+  the repository; authenticate with your own account before pushing.
 - The scanner (`npm run scan`) needs a live DSH installation plus local `raw/`
   snapshots; neither is shipped, so the published repo is reproducible only for
   the offline parts. Refresh instructions live in the README and `docs/`.

@@ -40,7 +40,10 @@ Every node has `id`, `kind`, `purpose` (one line) and optional `requires`
 | `tool` | `tool` (ledger id, e.g. `tool:read`), `input` (refs), `when?` | agent only |
 | `mcp` | `tool` (ledger id, e.g. `mcp:github.create_or_update_file`), `input`, `when?` | agent only |
 
-A ref is `"nodeId.field"`; the runner resolves it against the step outputs.
+A ref uses a prefix: `node:<id>.<field>` reads a previous step's output,
+`param:<name>` reads a deployment constant, and
+`first:node:<id>.<arrayField>.<field>` takes the first element's field. The
+runner resolves refs against the step outputs.
 `when: "if-exists"` marks a conditional step the agent performs only when a
 previous lookup found the object (for example the file already exists).
 
@@ -82,8 +85,12 @@ fallback. The renderer lists every unresolved required param at the top.
 | `sha256Equal` | `left`, `right` | sha256 equality |
 | `fileExists` | `target` | file-based check, agent recipes only |
 
-Value refs inside asserts: `node.field`, `file:<relative to --out>`,
+Value refs inside asserts: `node:<id>.<field>`, `file:<relative to --out>`,
 `fixture:<relative to --fixtures>`, or a literal `equals` value.
+
+Line handling is LF-based: `read-lines` splits on `\n` and strips a trailing
+`\r`, so a file that uses CR-only line endings is not supported (it would be read
+as one long line).
 
 Offline mode supports `exists`, `nonEmpty`, `equals`, `lineCount`,
 `bytesEqual`, `sha256Equal`. Other types make the runner refuse the spec rather
