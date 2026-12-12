@@ -1,0 +1,48 @@
+{
+  "format": "dsh-chain-spec/1",
+  "name": "invalid-destructive",
+  "title": "Intentionally invalid: real tools and a destructive finish",
+  "description": "A negative fixture. The offline runner must refuse it: it contains real tool calls (a script cannot invoke them) and the final step is destructive.",
+  "mode": "agent",
+  "nodes": [
+    {
+      "id": "read",
+      "kind": "tool",
+      "purpose": "Read a local file",
+      "tool": "tool:read",
+      "requires": [
+        "file_path"
+      ],
+      "input": {
+        "file_path": "param:file_path"
+      }
+    },
+    {
+      "id": "destroy",
+      "kind": "tool",
+      "purpose": "Deliberately destructive final step",
+      "tool": "tool:delete_capability",
+      "requires": [
+        "name"
+      ],
+      "input": {
+        "name": "param:name"
+      }
+    }
+  ],
+  "edges": [],
+  "params": {
+    "file_path": {
+      "required": true,
+      "description": "Any local file",
+      "example": "C:/work/a.txt"
+    },
+    "name": {
+      "required": true,
+      "description": "A shared capability name",
+      "example": "prove-it-works"
+    }
+  },
+  "asserts": [],
+  "rollback": []
+}

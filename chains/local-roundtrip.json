@@ -1,0 +1,140 @@
+{
+  "format": "dsh-chain-spec/1",
+  "name": "local-roundtrip",
+  "title": "Local file round trip (read semantics → join → normalize → write)",
+  "description": "Read a real file the way the read tool presents it (lines without terminators), join it back, normalize it as file content, write it out, and prove the bytes are identical. This is the canonical read→write gap closed by join-lines.",
+  "mode": "offline",
+  "nodes": [
+    {
+      "id": "source",
+      "kind": "input",
+      "purpose": "Load the fixture file as text",
+      "fixture": "input.txt",
+      "as": "text"
+    },
+    {
+      "id": "split",
+      "kind": "bridge",
+      "purpose": "Split into read-style lines (terminators stripped, no extra empty line)",
+      "bridge": "read-lines",
+      "input": {
+        "text": "node:source.text"
+      }
+    },
+    {
+      "id": "join",
+      "kind": "bridge",
+      "purpose": "Join the lines back into one string with LF and a trailing newline",
+      "bridge": "join-lines",
+      "input": {
+        "lines": "node:split.lines"
+      },
+      "options": {
+        "eol": "lf",
+        "trailingNewline": true
+      }
+    },
+    {
+      "id": "normalize",
+      "kind": "bridge",
+      "purpose": "Normalize as file content (LF, exactly one final newline)",
+      "bridge": "text-to-file-content",
+      "input": {
+        "text": "node:join.text"
+      },
+      "options": {
+        "eol": "lf",
+        "finalNewline": "ensure"
+      }
+    },
+    {
+      "id": "write",
+      "kind": "output",
+      "purpose": "Write the result into the run directory",
+      "file": "roundtrip.txt",
+      "from": "node:normalize.content"
+    }
+  ],
+  "edges": [
+    {
+      "from": "source",
+      "to": "split",
+      "fromField": "text",
+      "toField": "text",
+      "bridge": "read-lines"
+    },
+    {
+      "from": "split",
+      "to": "join",
+      "fromField": "lines",
+      "toField": "lines",
+      "bridge": null
+    },
+    {
+      "from": "join",
+      "to": "normalize",
+      "fromField": "text",
+      "toField": "text",
+      "bridge": "join-lines"
+    },
+    {
+      "from": "normalize",
+      "to": "write",
+      "fromField": "content",
+      "toField": "content",
+      "bridge": "text-to-file-content"
+    }
+  ],
+  "params": {},
+  "asserts": [
+    {
+      "after": "source",
+      "type": "nonEmpty",
+      "target": "node:source.text"
+    },
+    {
+      "after": "split",
+      "type": "lineCount",
+      "target": "node:source.text",
+      "atLeast": 200
+    },
+    {
+      "after": "split",
+      "type": "nonEmpty",
+      "target": "node:split.lines"
+    },
+    {
+      "after": "join",
+      "type": "equals",
+      "target": "node:join.text",
+      "ref": "node:source.text"
+    },
+    {
+      "after": "normalize",
+      "type": "equals",
+      "target": "node:normalize.content",
+      "ref": "node:join.text"
+    },
+    {
+      "after": "write",
+      "type": "bytesEqual",
+      "left": "file:roundtrip.txt",
+      "right": "fixture:input.txt"
+    },
+    {
+      "after": "write",
+      "type": "sha256Equal",
+      "left": "file:roundtrip.txt",
+      "right": "fixture:input.txt"
+    }
+  ],
+  "rollback": [
+    {
+      "after": "write",
+      "action": "delete-file",
+      "target": "file:roundtrip.txt",
+      "when": "any assert after the write failed",
+      "note": "The file lives in the run directory; deleting it restores the previous state."
+    }
+  ]
+}

@@ -1,0 +1,442 @@
+#!/usr/bin/env node
+/**
+ * Query the capability ledger and the composition graph. Reads capabilities.json
+ * and edges.json only; no host access, no network.
+ *
+ *   node tools/cap.mjs search <keyword...>   find capabilities by id/name/description/package
+ *   node tools/cap.mjs side-effects          everything that is not read-only, riskiest first
+ *   node tools/cap.mjs show <id>             one entry with its schemas and evidence
+ *   node tools/cap.mjs stats                 counts by kind and side effect
+ *   node tools/cap.mjs kinds <kind>          ids of tool|mcp|plugin|skill|preset
+ *   node tools/cap.mjs compose <tool-id>     whose inputs this tool's output can feed
+ *   node tools/cap.mjs inputs <tool-id>      whose output can feed this tool
+ *   node tools/cap.mjs chain <from> <to>     shortest usable route (BFS, at most 4 hops)
+ *
+ * Add --json to any command for machine-readable output, and --all to list every
+ * edge instead of the first page.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+
+const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const LEDGER = path.join(path.dirname(HERE), 'capabilities.json')
+const EDGES = path.join(path.dirname(HERE), 'edges.json')
+
+let ledger
+try {
+  ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'))
+} catch (err) {
+  console.error(`cannot read ${LEDGER}: ${String(err?.message ?? err)}`)
+  console.error('Run tools/scan-capabilities.mjs first.')
+  process.exit(2)
+}
+
+const argv = process.argv.slice(2)
+const asJson = argv.includes('--json')
+const showAll = argv.includes('--all')
+const loose = argv.includes('--loose')
+const allowDestructive = argv.includes('--allow-destructive')
+const allowIncomplete = argv.includes('--allow-incomplete')
+const args = argv.filter(
+  (a) => !['--json', '--all', '--loose', '--allow-destructive', '--allow-incomplete'].includes(a),
+)
+const command = args[0]
+const items = ledger.capabilities
+const byId = new Map(items.map((entry) => [entry.id, entry]))
+
+const RISK = { destructive: 5, spend: 4, network: 3, 'local-write': 2, unknown: 1, read: 0 }
+
+function out(value) {
+  if (asJson) console.log(JSON.stringify(value, null, 2))
+  return asJson
+}
+
+function loadEdges() {
+  try {
+    return JSON.parse(fs.readFileSync(EDGES, 'utf8'))
+  } catch {
+    console.error(`cannot read ${EDGES}; run tools/edges.mjs first.`)
+    process.exit(2)
+  }
+}
+
+/** Accept `tool:read`, `read`, or `mcp:github.list_issues`. */
+function resolveId(input) {
+  const text = String(input ?? '')
+  if (byId.has(text)) return text
+  if (byId.has(`tool:${text}`)) return `tool:${text}`
+  if (byId.has(`mcp:${text}`)) return `mcp:${text}`
+  return null
+}
+
+/**
+ * Can the target tool run when this edge fills its fields?
+ * A required field counts as filled when the edge provides it, or when the
+ * schema declares a default, a const, or a single-value enum.
+ */
+const coverageCache = new Map()
+function requiredCoverage(edge) {
+  if (coverageCache.has(edge)) return coverageCache.get(edge)
+  const target = byId.get(edge.to)
+  const schema = target?.inputSchema
+  let result
+  if (!schema || typeof schema !== 'object') {
+    result = { status: 'unknown', filled: [], defaults: [], missing: [], note: 'no input schema' }
+  } else {
+    const properties = schema.properties ?? {}
+    const required = Array.isArray(schema.required) ? schema.required : []
+    const provided = new Set(edge.provides ?? (edge.mappings ?? []).map((m) => m.toField))
+    const filled = []
+    const defaults = []
+    const missing = []
+    for (const name of required) {
+      if (provided.has(name)) {
+        filled.push(name)
+        continue
+      }
+      const property = properties[name] ?? {}
+      if ('default' in property || 'const' in property || (Array.isArray(property.enum) && property.enum.length === 1)) {
+        defaults.push(name)
+        continue
+      }
+      missing.push(name)
+    }
+    result = {
+      status: missing.length ? 'incomplete' : 'complete',
+      filled,
+      defaults,
+      missing,
+    }
+  }
+  coverageCache.set(edge, result)
+  return result
+}
+
+function display(id) {
+  const entry = byId.get(id)
+  return entry ? `${id} (${entry.name})` : id
+}
+
+function printEdges(rows, direction, title) {
+  const exact = rows.filter((r) => r.confidence === 'exact')
+  const loose = rows.filter((r) => r.confidence === 'type-only')
+  console.log(title)
+  console.log('')
+
+  const show = (list) => {
+    for (const edge of list) {
+      const target = direction === 'out' ? edge.to : edge.from
+      const mapping = edge.mappings[0]
+      const left = mapping.fromField ?? 'whole output'
+      console.log(
+        `  ${edge.confidence.padEnd(9)} ${target.padEnd(42)} ${left} (${mapping.fromTag}@${mapping.fromScope}) -> ` +
+          `${mapping.toField} (${mapping.toTag}@${mapping.toScope})`,
+      )
+    }
+  }
+
+  console.log(`exact (${exact.length})`)
+  show(exact.slice(0, showAll ? exact.length : 15))
+  if (!showAll && exact.length > 15) console.log(`  ... ${exact.length - 15} more (use --all)`)
+
+  if (loose.length) {
+    console.log('')
+    const byBasis = {}
+    for (const edge of loose) byBasis[edge.basis] = (byBasis[edge.basis] ?? 0) + 1
+    console.log(
+      `type-only (${loose.length}): ${Object.entries(byBasis)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(', ')} — possible false positives`,
+    )
+    show(loose.slice(0, showAll ? loose.length : 10))
+    if (!showAll && loose.length > 10) console.log(`  ... ${loose.length - 10} more (use --all)`)
+  }
+}
+
+function printTable(rows, columns, title) {
+  const lines = []
+  if (title) {
+    lines.push(title)
+    lines.push('')
+  }
+  const widths = columns.map((c) =>
+    Math.max(c.label.length, ...rows.slice(0, 200).map((r) => String(c.value(r) ?? '').length), 3),
+  )
+  lines.push(columns.map((c, i) => c.label.padEnd(widths[i])).join('  '))
+  lines.push(widths.map((w) => '-'.repeat(w)).join('  '))
+  for (const row of rows) lines.push(columns.map((c, i) => String(c.value(row) ?? '').padEnd(widths[i])).join('  '))
+  console.log(lines.join('\n'))
+}
+
+function sourceOf(entry) {
+  return entry.source?.package ?? entry.source?.origin ?? '—'
+}
+
+function match(entry, words) {
+  const hay = [
+    entry.id,
+    entry.name,
+    entry.description ?? '',
+    entry.source?.package ?? '',
+    entry.source?.origin ?? '',
+    ...(entry.provides ?? []).map((p) => p.id),
+    ...(entry.provides ?? []).map((p) => p.name ?? ''),
+  ]
+    .join(' ')
+    .toLowerCase()
+  return words.every((w) => hay.includes(w))
+}
+
+if (!command || command === 'help' || command === '--help') {
+  console.log(
+    [
+      'usage:',
+      '  node tools/cap.mjs search <keyword...>',
+      '  node tools/cap.mjs side-effects',
+      '  node tools/cap.mjs show <id>',
+      '  node tools/cap.mjs stats',
+      '  node tools/cap.mjs kinds <kind>',
+      '  node tools/cap.mjs compose <tool-id>',
+      '  node tools/cap.mjs inputs <tool-id>',
+      '  node tools/cap.mjs chain <from> <to>',
+      '',
+      'add --json for machine-readable output, --all to list every edge',
+      'chain: safe mode by default (exact + semantic, no destructive target, required fields filled);',
+      '       --loose adds type-only edges, --allow-destructive allows destructive targets,',
+      '       --allow-incomplete allows hops that leave required fields unfilled',
+    ].join('\n'),
+  )
+  process.exit(0)
+}
+
+if (command === 'search') {
+  const words = args.slice(1).map((w) => w.toLowerCase())
+  if (!words.length) {
+    console.error('usage: node tools/cap.mjs search <keyword...>')
+    process.exit(2)
+  }
+  const hits = items.filter((entry) => match(entry, words)).sort((a, b) => a.id.localeCompare(b.id))
+  if (out({ command: 'search', query: words, count: hits.length, hits })) process.exit(0)
+  if (!hits.length) {
+    console.log(`no capability matches ${words.join(' ')}`)
+    process.exit(1)
+  }
+  printTable(
+    hits,
+    [
+      { label: 'kind', value: (r) => r.kind },
+      { label: 'id', value: (r) => r.id },
+      { label: 'side effect', value: (r) => r.sideEffects },
+      { label: 'available', value: (r) => r.availability?.state ?? '—' },
+      { label: 'source', value: sourceOf },
+      { label: 'what it does', value: (r) => (r.description ?? '').split('\n')[0].slice(0, 64) },
+    ],
+    `${hits.length} match(es) for "${words.join(' ')}"`,
+  )
+  process.exit(0)
+}
+
+if (command === 'side-effects') {
+  const rows = items
+    .filter((entry) => entry.sideEffects !== 'read')
+    .sort((a, b) => (RISK[b.sideEffects] ?? 0) - (RISK[a.sideEffects] ?? 0) || a.id.localeCompare(b.id))
+  if (out({ command: 'side-effects', count: rows.length, entries: rows })) process.exit(0)
+  printTable(
+    rows,
+    [
+      { label: 'side effect', value: (r) => r.sideEffects },
+      { label: 'writes', value: (r) => r.writes },
+      { label: 'irreversible', value: (r) => (r.irreversible ? 'yes' : 'no') },
+      { label: 'id', value: (r) => r.id },
+      { label: 'why', value: (r) => (r.sideEffectsNote ?? '').slice(0, 58) },
+    ],
+    `${rows.length} non-read capabilities (of ${items.length})`,
+  )
+  process.exit(0)
+}
+
+if (command === 'show') {
+  const id = args[1]
+  const entry = items.find((e) => e.id === id)
+  if (!entry) {
+    const close = items.filter((e) => e.id.includes(String(id ?? ''))).slice(0, 10)
+    console.error(`no capability with id "${id ?? ''}"`)
+    if (close.length) console.error(`similar: ${close.map((e) => e.id).join(', ')}`)
+    process.exit(1)
+  }
+  if (out(entry)) process.exit(0)
+  console.log(JSON.stringify(entry, null, 2))
+  process.exit(0)
+}
+
+if (command === 'stats') {
+  if (out(ledger.stats)) process.exit(0)
+  console.log(`harness ${ledger.harness?.version ?? 'unknown'} · ${items.length} capabilities`)
+  console.log('')
+  for (const [kind, count] of Object.entries(ledger.stats.byKind)) console.log(`  ${kind.padEnd(8)} ${count}`)
+  console.log('')
+  for (const [level, count] of Object.entries(ledger.stats.bySideEffect)) console.log(`  ${level.padEnd(12)} ${count}`)
+  process.exit(0)
+}
+
+if (command === 'kinds') {
+  const kind = args[1]
+  const rows = items.filter((e) => e.kind === kind).sort((a, b) => a.id.localeCompare(b.id))
+  if (out({ kind, count: rows.length, ids: rows.map((e) => e.id) })) process.exit(0)
+  if (!rows.length) {
+    console.error(`no capabilities of kind "${kind ?? ''}"; kinds: tool, mcp, plugin, skill, preset`)
+    process.exit(1)
+  }
+  for (const row of rows) console.log(row.id)
+  process.exit(0)
+}
+
+if (command === 'compose' || command === 'inputs') {
+  const id = resolveId(args[1])
+  if (!id) {
+    console.error(`unknown tool id "${args[1] ?? ''}"; try tools/cap.mjs search <name>`)
+    process.exit(2)
+  }
+  const graph = loadEdges()
+  const direction = command === 'compose' ? 'out' : 'in'
+  const rows = graph.edges
+    .filter((e) => (direction === 'out' ? e.from === id : e.to === id))
+    .sort((a, b) => (a.confidence === b.confidence ? 0 : a.confidence === 'exact' ? -1 : 1) || a[(direction === 'out' ? 'to' : 'from')].localeCompare(b[(direction === 'out' ? 'to' : 'from')]))
+  if (out({ command, id, count: rows.length, edges: rows })) process.exit(0)
+  const title =
+    direction === 'out'
+      ? `compose ${display(id)} -> ${rows.length} consumer(s)`
+      : `inputs ${display(id)} <- ${rows.length} producer(s)`
+  if (!rows.length) {
+    const entry = byId.get(id)
+    console.log(`${title}`)
+    if (!entry?.outputSchema && direction === 'out') {
+      console.log('')
+      console.log(`no edge: this tool has no exported output schema (${entry?.outputSchemaReason ?? 'unknown reason'}).`)
+    }
+    process.exit(0)
+  }
+  printEdges(rows, direction, title)
+  process.exit(0)
+}
+
+if (command === 'chain') {
+  const from = resolveId(args[1])
+  const to = resolveId(args[2])
+  if (!from || !to) {
+    console.error('usage: node tools/cap.mjs chain <from-tool> <to-tool> [--loose] [--allow-destructive]')
+    process.exit(2)
+  }
+  const graph = loadEdges()
+  const safePath = findPath(graph.edges, from, to, { loose, allowDestructive, allowIncomplete })
+  if (out({ command: 'chain', from, to, loose, allowDestructive, allowIncomplete, path: safePath?.map((step) => ({ node: step.node, edge: step.edge, coverage: requiredCoverage(step.edge) })) ?? null })) process.exit(0)
+
+  if (!safePath) {
+    const reasons = []
+    const base = { loose, allowDestructive, allowIncomplete }
+    if (!loose && findPath(graph.edges, from, to, { ...base, loose: true })) {
+      reasons.push('a path exists only if type-only edges are allowed; rerun with --loose')
+    }
+    if (!allowDestructive && findPath(graph.edges, from, to, { ...base, allowDestructive: true })) {
+      reasons.push('a path exists only through a destructive tool; rerun with --allow-destructive to see it')
+    }
+    if (!allowIncomplete && findPath(graph.edges, from, to, { ...base, allowIncomplete: true })) {
+      reasons.push('a path exists only by leaving required fields unfilled; rerun with --allow-incomplete to see it')
+    }
+    if (!reasons.length && findPath(graph.edges, from, to, { loose: true, allowDestructive: true, allowIncomplete: true })) {
+      reasons.push('a path exists only with all three restrictions waived: --loose --allow-destructive --allow-incomplete')
+    }
+    console.log(`no safe path ${from} -> ${to} within 4 hops.`)
+    for (const reason of reasons) console.log(`  ${reason}`)
+    process.exit(1)
+  }
+
+  const hops = safePath.length
+  console.log(`chain ${from} -> ${to} (${hops} hop(s)${loose ? ', --loose' : ', safe mode'})`)
+  const startEntry = byId.get(from)
+  const startRequired = Array.isArray(startEntry?.inputSchema?.required) ? startEntry.inputSchema.required : []
+  if (startRequired.length) console.log(`  start: ${from} required=[${startRequired.join(', ')}] (user-provided)`)
+
+  const spend = new Set()
+  let incomplete = 0
+  safePath.forEach((step, index) => {
+    const edge = step.edge
+    const target = byId.get(edge.to)
+    const effect = target?.sideEffects ?? 'unknown'
+    if (effect === 'spend') spend.add(edge.to)
+    const mapping = edge.mappings[0]
+    const left = mapping.fromField ?? 'whole output'
+    console.log(
+      `  ${index + 1}. ${step.node} -> ${edge.to}  [${edge.confidence}]  sideEffects=${effect}  ` +
+        `${left} (${mapping.fromTag}@${mapping.fromScope}) -> ${mapping.toField} (${mapping.toTag}@${mapping.toScope})`,
+    )
+    const coverage = requiredCoverage(edge)
+    if (coverage.status === 'incomplete') incomplete += 1
+    const shown =
+      coverage.status === 'unknown'
+        ? `required: unknown (${coverage.note})`
+        : `required: filled=[${coverage.filled.join(', ')}] missing=[${coverage.missing.join(', ')}]` +
+          (coverage.defaults.length ? ` defaulted=[${coverage.defaults.join(', ')}]` : '') +
+          ` (${coverage.status})`
+    console.log(`     ${shown}`)
+  })
+  if (spend.size) {
+    console.log('')
+    console.log(`WARNING: this path passes through spend tools: ${[...spend].join(', ')}`)
+  }
+  if (incomplete) {
+    console.log('')
+    console.log(`WARNING: ${incomplete} hop(s) leave required fields unfilled (allowed by --allow-incomplete).`)
+  }
+  const networks = safePath.filter((step) => byId.get(step.edge.to)?.sideEffects === 'network').length
+  if (networks) console.log(`note: ${networks} hop(s) are network calls; every hop above is annotated.`)
+  process.exit(0)
+}
+
+console.error(`unknown command "${command}"; run without arguments for usage`)
+process.exit(2)
+
+/**
+ * Breadth-first search over the directed graph, at most 4 hops, never repeating
+ * a node. Safe mode prunes every destructive target and refuses type-only edges.
+ *
+ * @param {Array<any>} edges
+ * @param {string} from
+ * @param {string} to
+ * @param {{loose?: boolean, allowDestructive?: boolean, allowIncomplete?: boolean}} [options]
+ * @returns {Array<{node: string, edge: any}>|null}
+ */
+function findPath(edges, from, to, options = {}) {
+  const { loose = false, allowDestructive = false, allowIncomplete = false } = options
+  if (from === to) return []
+  const usable = edges.filter((edge) => loose || edge.confidence !== 'type-only')
+  const outgoing = new Map()
+  for (const edge of usable) {
+    if (!outgoing.has(edge.from)) outgoing.set(edge.from, [])
+    outgoing.get(edge.from).push(edge)
+  }
+  const rank = (edge) => (edge.confidence === 'exact' ? 2 : edge.confidence === 'semantic' ? 1 : 0)
+  for (const list of outgoing.values()) {
+    list.sort((a, b) => rank(b) - rank(a) || a.to.localeCompare(b.to))
+  }
+
+  const visited = new Set([from])
+  let frontier = [{ node: from, path: [] }]
+  for (let hop = 0; hop < 4 && frontier.length; hop++) {
+    const next = []
+    for (const current of frontier) {
+      for (const edge of outgoing.get(current.node) ?? []) {
+        if (visited.has(edge.to)) continue
+        const target = byId.get(edge.to)
+        if (!allowDestructive && target?.sideEffects === 'destructive') continue
+        if (!allowIncomplete && requiredCoverage(edge).status === 'incomplete') continue
+        const stepPath = [...current.path, { node: current.node, edge }]
+        if (edge.to === to) return stepPath
+        visited.add(edge.to)
+        next.push({ node: edge.to, path: stepPath })
+      }
+    }
+    frontier = next
+  }
+  return null
+}

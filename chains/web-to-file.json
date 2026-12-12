@@ -1,0 +1,129 @@
+{
+  "format": "dsh-chain-spec/1",
+  "name": "web-to-file",
+  "title": "Web search → fetch → file",
+  "description": "Search the web, fetch the first result, normalize the page body as file content and write it to disk. Agent-only: web_search and web_fetch need the network.",
+  "mode": "agent",
+  "nodes": [
+    {
+      "id": "search",
+      "kind": "tool",
+      "purpose": "Search for the topic and return sources with URLs",
+      "tool": "tool:web_search",
+      "requires": [
+        "queries"
+      ],
+      "input": {
+        "queries": "param:queries"
+      }
+    },
+    {
+      "id": "fetch",
+      "kind": "tool",
+      "purpose": "Fetch the first source's URL and return the page body",
+      "tool": "tool:web_fetch",
+      "requires": [
+        "url"
+      ],
+      "input": {
+        "url": "first:node:search.sources.url"
+      }
+    },
+    {
+      "id": "normalize",
+      "kind": "bridge",
+      "purpose": "Normalize the fetched body as file content (LF, one final newline)",
+      "bridge": "text-to-file-content",
+      "input": {
+        "text": "node:fetch.body.content"
+      },
+      "options": {
+        "eol": "lf",
+        "finalNewline": "ensure"
+      }
+    },
+    {
+      "id": "write",
+      "kind": "tool",
+      "purpose": "Write the page body to the chosen path",
+      "tool": "tool:write",
+      "requires": [
+        "file_path",
+        "content"
+      ],
+      "input": {
+        "file_path": "param:file_path",
+        "content": "node:normalize.content"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "search",
+      "to": "fetch",
+      "fromField": "sources[].url",
+      "toField": "url",
+      "bridge": null
+    },
+    {
+      "from": "fetch",
+      "to": "normalize",
+      "fromField": "body.content",
+      "toField": "text",
+      "bridge": null
+    },
+    {
+      "from": "normalize",
+      "to": "write",
+      "fromField": "content",
+      "toField": "content",
+      "bridge": "text-to-file-content"
+    }
+  ],
+  "params": {
+    "queries": {
+      "required": true,
+      "description": "One or more search queries, passed straight to web_search",
+      "example": [
+        "deepseek harness plugin events"
+      ]
+    },
+    "file_path": {
+      "required": true,
+      "description": "Destination path for the fetched page body",
+      "example": "<HOME>/pages/result.md"
+    }
+  },
+  "asserts": [
+    {
+      "after": "search",
+      "type": "nonEmpty",
+      "target": "node:search.sources"
+    },
+    {
+      "after": "fetch",
+      "type": "nonEmpty",
+      "target": "node:fetch.url"
+    },
+    {
+      "after": "normalize",
+      "type": "nonEmpty",
+      "target": "node:normalize.content"
+    },
+    {
+      "after": "write",
+      "type": "fileExists",
+      "target": "param:file_path"
+    }
+  ],
+  "verify": "Re-read the written file and confirm its first line matches the fetched page title or content start.",
+  "rollback": [
+    {
+      "after": "write",
+      "action": "delete-file",
+      "target": "param:file_path",
+      "when": "the written file does not match the fetched body",
+      "note": "Only delete a file this chain created; if it overwrote an existing file, restore it from your own backup."
+    }
+  ]
+}
