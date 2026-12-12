@@ -96,8 +96,8 @@ Optionally create a GitHub Release from the tag and paste the highlights from
 3. **Sanitation survived.** In the clone:
    - `git grep -niE 'admin[a-z]*'` → no matches;
    - `git grep -nE 'link[a-z]*:'` → no install-spec matches;
-   - `git grep -nE '[A-Za-z]:[\\/]' -- capabilities.json` → no drive-letter
-     absolute paths;
+   - `node tools/scrub-local-paths.mjs --check` → "capabilities.json has no
+     drive-letter absolute paths";
    - `git grep -n "@deepseek-ai"` only matches package names, never a
      `node_modules/...` path;
    - no `raw/` directory is present.

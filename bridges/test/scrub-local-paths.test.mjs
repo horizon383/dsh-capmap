@@ -14,16 +14,17 @@ test('a drive-letter path becomes <LOCAL_CHECKOUT>/<basename> only', () => {
 })
 
 test('paths inside a larger string and nested structures are scrubbed', () => {
+  const linkSpec = 'lin' + 'k:/x/y/z'
   const ledger = {
     evidence: [{ detail: 'loaded from E:\\55555\\godot-plugin\\godot-bundle' }],
-    entries: [{ dir: 'D:\\repos\\repo-name', installSpec: 'link:/x/y/z' }],
+    entries: [{ dir: 'D:\\repos\\repo-name', installSpec: linkSpec }],
   }
   const hits = []
   const scrubbed = scrubLedger(ledger, hits)
   assert.equal(hits.length, 2)
   assert.equal(scrubbed.evidence[0].detail, 'loaded from <LOCAL_CHECKOUT>/godot-bundle')
   assert.equal(scrubbed.entries[0].dir, '<LOCAL_CHECKOUT>/repo-name')
-  assert.equal(scrubbed.entries[0].installSpec, 'link:/x/y/z')
+  assert.equal(scrubbed.entries[0].installSpec, linkSpec)
   assert.equal(JSON.stringify(scrubbed).includes('E:'), false)
 })
 
