@@ -221,7 +221,7 @@ Do not edit by hand: re-run the scanner instead. Queries: `tools/cap.mjs`.
 | plugin:@local/godot-tool | 1.0.0 | installed | no | tool-godot |
 | plugin:@local/permission-gate | 1.0.0 | installed | no | permission-gate |
 | plugin:@local/rust-workbench | 1.0.0 | installed | no | rust-workbench |
-| plugin:ds-bot | 0.4.7 | installed | yes | web, ui-settings-general |
+| plugin:ds-bot | 0.4.12 | installed | yes | web, ui-settings-general |
 | plugin:dsh-context-aging | 0.2.0 | installed | yes | context-aging |
 | plugin:dsh-drawai | 0.4.10 | installed | no | drawai |
 | plugin:dsh-ops | 0.5.7 | installed | no | dsh-ops |
@@ -299,7 +299,8 @@ Scopes: local, repo, notion, memory, team, session, job, connector, external, un
 
 ## Blind spots
 
-- Output schemas: statically exportable for 61/70 DSH/DS Bot tools; the other 9 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source). MCP tools are all null (0 exported): their schema lives on the remote server.
+- Output schemas: statically exportable for 61/70 DSH/DS Bot tools; the other 9 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).
+- MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.
 - Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is "unknown".
 - Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is "installed/mounted", not "active".
 - Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.

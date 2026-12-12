@@ -46,6 +46,11 @@
       "count": 12
     },
     {
+      "path": "raw/mcp-output-schemas.json",
+      "sha256": null,
+      "count": 2
+    },
+    {
       "path": "profile package.json",
       "sha256": null,
       "count": 14
@@ -75,9 +80,18 @@
         "withoutSchema": 9
       },
       "mcp": {
-        "total": 122,
+        "total": 120,
         "withSchema": 0
       }
+    },
+    "mcpProbe": {
+      "probed": 2,
+      "byStatus": {
+        "auth-required": 2
+      },
+      "tools": 0,
+      "withOutputSchema": 0,
+      "reachable": 0
     },
     "semantics": {
       "vocabulary": [
@@ -221,7 +235,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "an MCP server is a container; its tools carry their own schemas",
+      "outputSchemaReason": "an MCP server is a container; its tools carry their own schemas (tools/list: probe status auth-required (HTTP 401))",
       "typeSignature": {
         "input": null,
         "output": null
@@ -330,7 +344,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{body:string,line:number,owner:string,path:string,pullNumber:number,repo:string,side:string,startLine:number,startSide:string,subjectType:string}",
         "output": null
@@ -461,7 +475,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{body:string,comment_id:number,issue_number:number,owner:string,reaction:string,repo:string}",
         "output": null
@@ -575,7 +589,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{body:string,commentId:number,owner:string,pullNumber:number,reaction:string,repo:string}",
         "output": null
@@ -670,7 +684,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{branch:string,from_branch:string,owner:string,repo:string}",
         "output": null
@@ -777,7 +791,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{allow_symlink_write:boolean,branch:string,content:string,message:string,owner:string,path:string,repo:string,sha:string}",
         "output": null
@@ -905,7 +919,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{base:string,body:string,draft:boolean,head:string,maintainer_can_modify:boolean,owner:string,repo:string,reviewers:string[],title:string}",
         "output": null
@@ -1013,7 +1027,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{autoInit:boolean,description:string,name:string,organization:string,private:boolean}",
         "output": null
@@ -1110,7 +1124,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{branch:string,message:string,owner:string,path:string,repo:string}",
         "output": null
@@ -1196,7 +1210,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{organization:string,owner:string,repo:string}",
         "output": null
@@ -1296,7 +1310,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{detail:string,owner:string,page:number,perPage:number,repo:string,sha:string}",
         "output": null
@@ -1413,7 +1427,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{fields:string[],owner:string,path:string,ref:string,repo:string,sha:string}",
         "output": null
@@ -1504,7 +1518,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{name:string,owner:string,repo:string}",
         "output": null
@@ -1578,7 +1592,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,repo:string}",
         "output": null
@@ -1633,7 +1647,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{}",
         "output": null
@@ -1704,7 +1718,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,repo:string,tag:string}",
         "output": null
@@ -1783,7 +1797,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,repo:string,tag:string}",
         "output": null
@@ -1855,7 +1869,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{org:string,team_slug:string}",
         "output": null
@@ -1915,7 +1929,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{user:string}",
         "output": null
@@ -2009,7 +2023,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{issue_number:number,method:string,owner:string,page:number,perPage:number,repo:string}",
         "output": null
@@ -2213,7 +2227,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{assignees:string[],body:string,duplicate_of:number,issue_fields:array<object{delete:boolean,field_name:string,field_option_name:string,value:union<boolean|number|string>}>,issue_number:number,labels:string[],method:string,milestone:number,owner:string,parent_issue_number:number,parent_owner:string,parent_repo:string,repo:string,state:string,state_reason:string,title:string,type:union<null|string>}",
         "output": null
@@ -2354,7 +2368,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,page:number,perPage:number,repo:string}",
         "output": null
@@ -2477,7 +2491,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{author:string,fields:string[],owner:string,page:number,path:string,perPage:number,repo:string,sha:string,since:string,until:string}",
         "output": null
@@ -2578,7 +2592,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,repo:string}",
         "output": null
@@ -2647,7 +2661,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,repo:string}",
         "output": null
@@ -2804,7 +2818,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{after:string,direction:string,field_filters:array<object{field_name:string,value:string}>,fields:string[],labels:string[],orderBy:string,owner:string,perPage:number,repo:string,since:string,state:string}",
         "output": null
@@ -2990,7 +3004,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{base:string,direction:string,fields:string[],head:string,owner:string,page:number,perPage:number,repo:string,sort:string,state:string}",
         "output": null
@@ -3121,7 +3135,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{fields:string[],owner:string,page:number,perPage:number,repo:string}",
         "output": null
@@ -3223,7 +3237,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{affiliation:string,owner:string,page:number,perPage:number,repo:string}",
         "output": null
@@ -3316,7 +3330,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{owner:string,page:number,perPage:number,repo:string}",
         "output": null
@@ -3420,7 +3434,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{commit_message:string,commit_title:string,expectedHeadSha:string,merge_method:string,owner:string,pullNumber:number,repo:string}",
         "output": null
@@ -3546,7 +3560,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{after:string,method:string,owner:string,page:number,perPage:number,pullNumber:number,repo:string}",
         "output": null
@@ -3683,7 +3697,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{body:string,commitID:string,event:string,method:string,owner:string,pullNumber:number,repo:string,resolutionReason:string,threadId:string}",
         "output": null
@@ -3814,7 +3828,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{branch:string,files:array<object{content:string,path:string}>,message:string,owner:string,repo:string}",
         "output": null
@@ -3926,7 +3940,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{fields:string[],order:string,page:number,perPage:number,query:string,sort:string}",
         "output": null
@@ -4032,7 +4046,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{order:string,page:number,perPage:number,query:string,sort:string}",
         "output": null
@@ -4186,7 +4200,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{fields:string[],order:string,owner:string,page:number,perPage:number,query:string,repo:string,sort:string}",
         "output": null
@@ -4350,7 +4364,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{fields:string[],order:string,owner:string,page:number,perPage:number,query:string,repo:string,sort:string}",
         "output": null
@@ -4471,7 +4485,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{minimal_output:boolean,order:string,page:number,perPage:number,query:string,sort:string}",
         "output": null
@@ -4584,7 +4598,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{after_id:number,before_id:number,issue_number:number,method:string,owner:string,replace_parent:boolean,repo:string,sub_issue_id:number}",
         "output": null
@@ -4691,7 +4705,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{method:string,owner:string,repo:string}",
         "output": null
@@ -4777,7 +4791,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{body:string,comment_id:number,owner:string,repo:string}",
         "output": null
@@ -4895,7 +4909,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{base:string,body:string,draft:boolean,maintainer_can_modify:boolean,owner:string,pullNumber:number,repo:string,reviewers:string[],state:string,title:string}",
         "output": null
@@ -5006,7 +5020,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{expectedHeadSha:string,owner:string,pullNumber:number,repo:string}",
         "output": null
@@ -5070,7 +5084,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "an MCP server is a container; its tools carry their own schemas",
+      "outputSchemaReason": "an MCP server is a container; its tools carry their own schemas (tools/list: probe status auth-required (HTTP 401))",
       "typeSignature": {
         "input": null,
         "output": null
@@ -5172,7 +5186,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{events:array<object{calendar:object{accountId:string,calendarId:string},eventId:string,eventSummary:string}>,instructions_version:string,skill:string}",
         "output": null
@@ -5469,7 +5483,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{events:array<object{attendees:array<object{}>,calendar:object{accountId:string,calendarId:string},description:string,disableConferencing:boolean,location:string,period:object{},recurrenceRules:string[],resources:array<object{}>,summary:string}>,instructions_version:string,skill:string,timeZone:string}",
         "output": null
@@ -5610,7 +5624,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{calendar:object{accountId:string,calendarId:string},ignoreWorkingLocation:boolean,instructions_version:string,maxCount:number,minCapacity:number,skill:string,timeSlots:array<object{endAt:string,startAt:string}>,timeZone:string}",
         "output": null
@@ -5707,7 +5721,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,onlyAccountEmails:string[],skill:string}",
         "output": null
@@ -5785,7 +5799,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,queries:string[],skill:string}",
         "output": null
@@ -5880,7 +5894,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{coworkerEmails:string[],instructions_version:string,skill:string,timeMax:string,timeMin:string,timeZone:string}",
         "output": null
@@ -5983,7 +5997,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{includeDeclinedInvites:boolean,instructions_version:string,skill:string,timeMax:string,timeMin:string,timeZone:string}",
         "output": null
@@ -6410,7 +6424,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string,timeZone:string,updates:array<union<object{event:object{},rsvp:object{},updateType:string}|object{event:object{},update:object{},updateType:string}>>}",
         "output": null
@@ -6495,7 +6509,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{completed_setup:string,instructions_version:string,skill:string}",
         "output": null
@@ -6574,7 +6588,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,page_url:string,skill:string}",
         "output": null
@@ -6662,7 +6676,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{attendeesProperty:string,databaseUrl:string,dateProperty:string,instructions_version:string,skill:string}",
         "output": null
@@ -6768,7 +6782,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{content:string,content_type:string,filename:string,instructions_version:string,skill:string,source_file_id:string,source_url:string}",
         "output": null
@@ -7289,7 +7303,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{discussion_id:string,instructions_version:string,markdown:string,page_id:string,reply_to_comment_id:string,rich_text:array<unknown>,selection_with_ellipsis:string,skill:string}",
         "output": null
@@ -7425,7 +7439,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{database_type:string,description:string,instructions_version:string,is_inline:boolean,parent:object{page_id:string,type:string},schema:string,skill:string,title:string}",
         "output": null
@@ -7529,7 +7543,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{content_type:string,filename:string,instructions_version:string,skill:string}",
         "output": null
@@ -7642,7 +7656,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,parent:union<object{folder_id:string}|object{page_id:string}>,skill:string,title:string}",
         "output": null
@@ -7847,7 +7861,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{calendarEvent:object{calendar:object{accountId:string,calendarId:string},eventId:string},content:string,instructions_version:string,parent:object{type:string,url:string},skill:string,title:string}",
         "output": null
@@ -8212,7 +8226,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{allow_async:boolean,creation_mode:string,instructions_version:string,pages:array<object{as_template:boolean,content:string,cover:string,full_width:boolean,icon:string,is_skill:boolean,preserve_internal_links:boolean,properties:object{},template_id:string}>,parent:union<object{data_source_id:string,type:string}|object{database_id:string,type:string}|object{page_id:string,type:string}|object{teamspace_id:string}|string>,position:union<object{anchor:string,type:string}|object{type:string}>,skill:string}",
         "output": null
@@ -8332,7 +8346,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{comment:string,instructions_version:string,mode:string,new_text:string,old_text:string,page_id:string,property_name:string,skill:string}",
         "output": null
@@ -8471,7 +8485,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{configure:string,dashboard_view_id:string,data_source_id:string,database_id:string,instructions_version:string,name:string,parent_page_id:string,show_data_source_title:boolean,skill:string,type:string}",
         "output": null
@@ -8576,7 +8590,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{comment_id:string,instructions_version:string,skill:string}",
         "output": null
@@ -8662,7 +8676,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{database_ids:string[],instructions_version:string,skill:string,user_confirmed:boolean}",
         "output": null
@@ -8752,7 +8766,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,page_ids:string[],skill:string,user_confirmed:boolean}",
         "output": null
@@ -8833,7 +8847,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{file_upload_id:string,instructions_version:string,skill:string}",
         "output": null
@@ -8910,7 +8924,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{id:string,instructions_version:string,skill:string}",
         "output": null
@@ -8987,7 +9001,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,page_id:string,skill:string}",
         "output": null
@@ -9076,7 +9090,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{id:string,include_discussions:boolean,include_file_urls:boolean,include_transcript:boolean,instructions_version:string,skill:string}",
         "output": null
@@ -9166,7 +9180,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string,task_id:string}",
         "output": null
@@ -9255,7 +9269,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,discussion_id:string,include_resolved:boolean,instructions_version:string,page_id:string,skill:string}",
         "output": null
@@ -9337,7 +9351,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string}",
         "output": null
@@ -9415,7 +9429,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,references:string[],skill:string}",
         "output": null
@@ -9491,7 +9505,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,query:string,skill:string}",
         "output": null
@@ -9561,7 +9575,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string}",
         "output": null
@@ -9635,7 +9649,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,session_url:string,skill:string}",
         "output": null
@@ -9714,7 +9728,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{guide_name:string,instructions_version:string,skill:string}",
         "output": null
@@ -9784,7 +9798,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string}",
         "output": null
@@ -9857,7 +9871,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string,suggested_edit_url:string}",
         "output": null
@@ -9933,7 +9947,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,query:string,skill:string}",
         "output": null
@@ -10013,7 +10027,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string,tool_names:string[]}",
         "output": null
@@ -10106,7 +10120,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,page_size:number,query:string,skill:string,start_cursor:string,user_id:string}",
         "output": null
@@ -10228,7 +10242,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{authors:string[],end_time:string,instructions_version:string,page:string,skill:string,sources:string[],start_time:string}",
         "output": null
@@ -10356,7 +10370,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{calendarEvent:object{calendar:object{accountId:string,calendarId:string},eventId:string},instructions_version:string,meetingNote:string,skill:string}",
         "output": null
@@ -10438,7 +10452,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,limit:number,skill:string}",
         "output": null
@@ -10544,7 +10558,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,page_id:string,page_size:number,skill:string,types:string[]}",
         "output": null
@@ -10634,7 +10648,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,limit:number,skill:string}",
         "output": null
@@ -10716,7 +10730,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,limit:number,skill:string}",
         "output": null
@@ -10817,7 +10831,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{after_sequence:number,before_sequence:number,count:number,instructions_version:string,session_url:string,skill:string}",
         "output": null
@@ -10907,7 +10921,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,limit:number,skill:string}",
         "output": null
@@ -10996,7 +11010,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,limit:number,query:string,skill:string}",
         "output": null
@@ -11172,7 +11186,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,missing_properties:string,new_parent:union<object{data_source_id:string,type:string}|object{database_id:string,type:string}|object{page_id:string,type:string}|object{type:string}>,page_or_database_ids:string[],skill:string}",
         "output": null
@@ -12868,7 +12882,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{data:union<object{archive_status:string,filter_properties:union<string|string[]>,mode:string,page_size:number,start_cursor:string,view_url:string}|object{data_source_url:string,filter:object{filters:array<union<object{}|unknown>>,operator:string,type:string},filter_properties:string[],limit:number,mode:string,sort:array<object{}>}|object{data_source_urls:string[],mode:string,params:array<union<boolean|null|number|string>>,query:string}>,instructions_version:string,skill:string}",
         "output": null
@@ -13502,7 +13516,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{filter:object{filters:array<union<object{}|unknown>>,operator:string},instructions_version:string,skill:string}",
         "output": null
@@ -13617,7 +13631,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{data_source_urls:string[],instructions_version:string,mode:string,params:array<union<boolean|null|number|string>>,query:string,skill:string}",
         "output": null
@@ -14032,7 +14046,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{filter:union<object{and:array<unknown>}|object{or:array<unknown>}|unknown>,instructions_version:string,page_size:number,query:string,skill:string,sorts:array<object{direction:string,property:string}>,start_cursor:string}",
         "output": null
@@ -14133,7 +14147,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,sequence:number,session_url:string,skill:string}",
         "output": null
@@ -14223,7 +14237,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{action:string,instructions_version:string,skill:string,suggested_edit_url:string}",
         "output": null
@@ -14309,7 +14323,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,page_ids:string[],skill:string}",
         "output": null
@@ -14418,7 +14432,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{database_options:object{properties:boolean,row_property_values:boolean,row_titles:boolean},include_inline_databases:boolean,instructions_version:string,page:string,skill:string,time:string,user_confirmed:boolean}",
         "output": null
@@ -14635,7 +14649,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{data_source_url:string,filters:object{content_status:string,created_by_user_ids:string[],created_date_range:object{end_date:string,start_date:string},edited_by_user_ids:string[],last_edited_date_range:object{end_date:string,start_date:string},teamspace_ids:string[],title_only:boolean},instructions_version:string,max_highlight_length:number,page_size:number,page_url:string,query:string,query_type:string,skill:string,sort:string,teamspace_id:string}",
         "output": null
@@ -14760,7 +14774,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,limit:number,query:string,scope:string,skill:string}",
         "output": null
@@ -14853,7 +14867,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,lookback:string,question:string,skill:string}",
         "output": null
@@ -14941,7 +14955,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,message:string,session_url:string,skill:string}",
         "output": null
@@ -15032,7 +15046,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{comment_id:string,emoji:string,instructions_version:string,reacted:boolean,skill:string}",
         "output": null
@@ -15122,7 +15136,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{discussion_id:string,instructions_version:string,resolved:boolean,skill:string}",
         "output": null
@@ -15210,7 +15224,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{agent_url:string,initial_message:string,instructions_version:string,skill:string}",
         "output": null
@@ -15292,7 +15306,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,session_url:string,skill:string}",
         "output": null
@@ -15374,7 +15388,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{comment_id:string,instructions_version:string,markdown:string,skill:string}",
         "output": null
@@ -15796,7 +15810,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{data_source_id:string,description:string,in_trash:boolean,instructions_version:string,is_inline:boolean,page_layout:object{format:object{pageFullWidth:boolean,propertyIcons:string},main:array<union<object{}|unknown>>,sidebar:array<unknown>,tab:object{id:string,modules:array<union<object{}|unknown>>}},skill:string,statements:string,title:string}",
         "output": null
@@ -15929,7 +15943,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{command:string,file_upload_ids:string[],file_urls:string[],folder_id:string,instructions_version:string,skill:string,title:string}",
         "output": null
@@ -16258,7 +16272,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{allow_async:boolean,allow_deleting_content:boolean,command:string,content:string,content_updates:array<object{new_str:string,old_str:string,replace_all_matches:boolean}>,cover:string,full_width:boolean,icon:string,instructions_version:string,is_skill:boolean,new_str:string,page_id:string,position:union<object{anchor:string,type:string}|object{type:string}>,properties:object{},skill:string,small_text:boolean,template_id:string,verification_expiry_days:number,verification_status:string}",
         "output": null
@@ -16467,7 +16481,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{favorited:boolean,instructions_version:string,page_urls:string[],position:union<object{page_url:string,type:string}|object{type:string}>,skill:string}",
         "output": null
@@ -16891,7 +16905,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,skill:string,tabs:array<object{icon:string,id:string,name:string,sections:array<union<object{}|string>>,shortcuts:array<union<object{}|string>>}>}",
         "output": null
@@ -17004,7 +17018,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,settings:object{enabled:boolean,show_after_meetings:boolean,show_during_meetings:boolean,show_in_chat:boolean,show_in_editor:boolean,use_automatically:boolean,use_in_connected_agents:boolean},skill:string,skill_url:string}",
         "output": null
@@ -17093,7 +17107,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{configure:string,instructions_version:string,name:string,skill:string,view_id:string}",
         "output": null
@@ -17205,7 +17219,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{action:string,checksum_crc32:string,content_length:number,instructions_version:string,page_id:string,skill:string,upload_token:string}",
         "output": null
@@ -17307,7 +17321,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{cursor:string,instructions_version:string,page:string,skill:string,time:string}",
         "output": null
@@ -17400,7 +17414,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "MCP tool: its output schema lives in the remote server and is not in any installed package",
+      "outputSchemaReason": "MCP output schema unknown: the server rejected an unauthenticated tools/list with an auth error; the connector credential stays inside DS Bot [HTTP 401]",
       "typeSignature": {
         "input": "object{instructions_version:string,seconds:number,session_url:string,skill:string}",
         "output": null
@@ -17451,7 +17465,7 @@
         "version": "0.2.2-rc.5",
         "installType": "registry",
         "installSpec": "bundle",
-        "dir": "<DSH_INSTALL>\\dsh-base",
+        "dir": "<LOCAL_CHECKOUT>/dsh-base",
         "origin": "profile bundle"
       },
       "availability": {
@@ -17902,7 +17916,7 @@
         "version": "0.2.2-rc.5",
         "installType": "registry",
         "installSpec": "0.2.2-rc.5",
-        "dir": "<PROFILE_DIR>/dsh-experimental-terminal-bundle",
+        "dir": "<LOCAL_CHECKOUT>/dsh-experimental-terminal-bundle",
         "origin": "profile bundle"
       },
       "availability": {
@@ -17961,7 +17975,7 @@
         "version": "0.2.2-rc.5",
         "installType": "registry",
         "installSpec": "bundle",
-        "dir": "<DSH_INSTALL>\\dsh-web-app",
+        "dir": "<LOCAL_CHECKOUT>/dsh-web-app",
         "origin": "profile bundle"
       },
       "availability": {
@@ -18019,8 +18033,8 @@
         "package": "@local/browser-use",
         "version": "1.0.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/browser-use",
-        "dir": "<LOCAL_CHECKOUT>/plugins/browser-use",
+        "installSpec": "link:<LOCAL_CHECKOUT>/browser-use",
+        "dir": "<LOCAL_CHECKOUT>/browser-use",
         "origin": "profile dependency"
       },
       "availability": {
@@ -18041,7 +18055,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"@local/browser-use\": \"<WORKSPACE>/plugins/browser-use\""
+          "detail": "\"@local/browser-use\": \"link:<LOCAL_CHECKOUT>/browser-use\""
         },
         {
           "source": "@local/browser-use patch",
@@ -18082,7 +18096,7 @@
         "package": "@local/deep-think",
         "version": "1.0.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/deep-think",
+        "installSpec": "link:<LOCAL_CHECKOUT>/deep-think",
         "dir": "<LOCAL_CHECKOUT>/deep-think",
         "origin": "profile dependency"
       },
@@ -18100,7 +18114,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"@local/deep-think\": \"<WORKSPACE>/plugins/deep-think\""
+          "detail": "\"@local/deep-think\": \"link:<LOCAL_CHECKOUT>/deep-think\""
         },
         {
           "source": "@local/deep-think patch",
@@ -18141,7 +18155,7 @@
         "package": "@local/godot-tool",
         "version": "1.0.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/godot-bundle",
+        "installSpec": "link:<LOCAL_CHECKOUT>/godot-bundle",
         "dir": "<LOCAL_CHECKOUT>/godot-bundle",
         "origin": "profile dependency"
       },
@@ -18159,7 +18173,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"@local/godot-tool\": \"<WORKSPACE>/plugins/godot-bundle\""
+          "detail": "\"@local/godot-tool\": \"link:<LOCAL_CHECKOUT>/godot-bundle\""
         },
         {
           "source": "@local/godot-tool patch",
@@ -18200,7 +18214,7 @@
         "package": "@local/permission-gate",
         "version": "1.0.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/permission-gate",
+        "installSpec": "link:<LOCAL_CHECKOUT>/permission-gate",
         "dir": "<LOCAL_CHECKOUT>/permission-gate",
         "origin": "profile dependency"
       },
@@ -18218,7 +18232,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"@local/permission-gate\": \"<WORKSPACE>/plugins/permission-gate\""
+          "detail": "\"@local/permission-gate\": \"link:<LOCAL_CHECKOUT>/permission-gate\""
         },
         {
           "source": "@local/permission-gate patch",
@@ -18259,8 +18273,8 @@
         "package": "@local/rust-workbench",
         "version": "1.0.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/rust-workbench",
-        "dir": "<LOCAL_CHECKOUT>/plugins/rust-workbench",
+        "installSpec": "link:<LOCAL_CHECKOUT>/rust-workbench",
+        "dir": "<LOCAL_CHECKOUT>/rust-workbench",
         "origin": "profile dependency"
       },
       "availability": {
@@ -18277,7 +18291,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"@local/rust-workbench\": \"<WORKSPACE>/plugins/rust-workbench\""
+          "detail": "\"@local/rust-workbench\": \"link:<LOCAL_CHECKOUT>/rust-workbench\""
         },
         {
           "source": "@local/rust-workbench patch",
@@ -18316,10 +18330,10 @@
       "source": {
         "layer": "profile",
         "package": "ds-bot",
-        "version": "0.4.7",
+        "version": "0.4.12",
         "installType": "registry",
-        "installSpec": "0.4.7",
-        "dir": "<PROFILE_DIR>/ds-bot",
+        "installSpec": "0.4.12",
+        "dir": "<LOCAL_CHECKOUT>/ds-bot",
         "origin": "profile bundle"
       },
       "availability": {
@@ -18340,7 +18354,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"ds-bot\": \"0.4.7\""
+          "detail": "\"ds-bot\": \"0.4.12\""
         },
         {
           "source": "ds-bot patch",
@@ -18381,8 +18395,8 @@
         "package": "dsh-context-aging",
         "version": "0.2.0",
         "installType": "link",
-        "installSpec": "<WORKSPACE>/plugins/dsh-context-aging",
-        "dir": "<WORKSPACE>\\plugins\\dsh-context-aging",
+        "installSpec": "link:<LOCAL_CHECKOUT>/dsh-context-aging",
+        "dir": "<LOCAL_CHECKOUT>/dsh-context-aging",
         "origin": "profile bundle"
       },
       "availability": {
@@ -18399,7 +18413,7 @@
       "evidence": [
         {
           "source": "profile package.json",
-          "detail": "\"dsh-context-aging\": \"<WORKSPACE>/plugins/dsh-context-aging\""
+          "detail": "\"dsh-context-aging\": \"link:<LOCAL_CHECKOUT>/dsh-context-aging\""
         },
         {
           "source": "dsh-context-aging patch",
@@ -18441,7 +18455,7 @@
         "version": "0.4.10",
         "installType": "registry",
         "installSpec": "0.4.10",
-        "dir": "<PROFILE_DIR>/dsh-drawai",
+        "dir": "<LOCAL_CHECKOUT>/dsh-drawai",
         "origin": "profile dependency"
       },
       "availability": {
@@ -18500,7 +18514,7 @@
         "version": "0.5.7",
         "installType": "registry",
         "installSpec": "0.5.7",
-        "dir": "<PROFILE_DIR>/dsh-ops",
+        "dir": "<LOCAL_CHECKOUT>/dsh-ops",
         "origin": "profile dependency"
       },
       "availability": {
@@ -18561,7 +18575,7 @@
         "version": "0.4.2",
         "installType": "registry",
         "installSpec": "0.4.2",
-        "dir": "<PROFILE_DIR>/dsh-whale-widget",
+        "dir": "<LOCAL_CHECKOUT>/dsh-whale-widget",
         "origin": "profile dependency"
       },
       "availability": {
@@ -18620,7 +18634,7 @@
         "version": "1.66.45",
         "installType": "registry",
         "installSpec": "^1.66.45",
-        "dir": "<PROFILE_DIR>/dshmarket",
+        "dir": "<LOCAL_CHECKOUT>/dshmarket",
         "origin": "profile dependency"
       },
       "availability": {
@@ -24687,7 +24701,7 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": "deep-view/src/host/install.js",
+      "outputSchemaSource": "ds-bot/src/host/tools.js",
       "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{await_reply:boolean,report_issue:string,title:string,view:object{}}",
@@ -26528,7 +26542,8 @@
     }
   ],
   "blindSpots": [
-    "Output schemas: statically exportable for 61/70 DSH/DS Bot tools; the other 9 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source). MCP tools are all null (0 exported): their schema lives on the remote server.",
+    "Output schemas: statically exportable for 61/70 DSH/DS Bot tools; the other 9 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).",
+    "MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.",
     "Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is \"unknown\".",
     "Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is \"installed/mounted\", not \"active\".",
     "Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.",

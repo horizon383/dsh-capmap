@@ -3,7 +3,7 @@
   "generatedBy": "tools/edges.mjs",
   "from": {
     "ledger": "capabilities.json",
-    "sha256": "420be6a9b36027c983229b0da1043ab95b653ca911ca88075d50c286dee5807c"
+    "sha256": "53509d0cdcc016a82b808b966648ff02b9a70f3aa73318f759ac772a5e25e8e2"
   },
   "stats": {
     "edges": 1214,

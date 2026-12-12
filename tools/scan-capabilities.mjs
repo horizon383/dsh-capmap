@@ -21,6 +21,7 @@ import { scanProfile } from '../lib/profile-scan.mjs'
 import { exportOutputSchemas } from '../lib/output-schemas.mjs'
 import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
+import { mcpOutputFor, probeSummary, splitMcpId } from '../lib/mcp-output.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
@@ -62,6 +63,19 @@ if (!fs.existsSync(RAW)) {
 const toolsRaw = readRaw('tools.json')
 const connectorsRaw = readRaw('connectors.json')
 const skillsRaw = readRaw('skills.json')
+
+/**
+ * Optional: the recorded result of one read-only `tools/list` per MCP server.
+ * Without it, MCP output schemas stay null with a "not probed" reason.
+ */
+function readMcpSnapshot() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(RAW, 'mcp-output-schemas.json'), 'utf8'))
+  } catch {
+    return null
+  }
+}
+const mcpSnapshot = readMcpSnapshot()
 const scan = scanProfile({ profileDir, installDir })
 
 const capabilities = []
@@ -317,11 +331,17 @@ for (const entry of capabilities) {
       entry.outputSchemaSource = null
       entry.outputSchemaReason = found?.reason ?? 'not exported'
     }
+  } else if (entry.kind === 'mcp') {
+    // Filled from the recorded tools/list response when one exists; otherwise
+    // every entry records why it is still null.
+    const found = mcpOutputFor(mcpSnapshot, entry)
+    entry.outputSchema = found.schema ? normalizeSchema(found.schema) : null
+    entry.outputSchemaSource = found.schema ? found.source : null
+    entry.outputSchemaReason = found.schema ? null : found.reason
   } else {
     entry.outputSchema = null
     entry.outputSchemaSource = null
-    entry.outputSchemaReason =
-      entry.kind === 'mcp' && !entry.id.includes('.') ? REASONS['mcp-server'] : REASONS[entry.kind] ?? 'no output schema'
+    entry.outputSchemaReason = REASONS[entry.kind] ?? 'no output schema'
   }
   entry.typeSignature = {
     input: entry.inputSchema ? typeSignature(normalizeSchema(entry.inputSchema)) : null,
@@ -332,7 +352,8 @@ for (const entry of capabilities) {
 
 const toolEntriesWithSchema = capabilities.filter((e) => e.kind === 'tool' && e.outputSchema)
 const toolEntriesWithout = capabilities.filter((e) => e.kind === 'tool' && !e.outputSchema)
-const mcpEntriesWithSchema = capabilities.filter((e) => e.kind === 'mcp' && e.outputSchema)
+const mcpToolEntries = capabilities.filter((e) => e.kind === 'mcp' && splitMcpId(e.id).tool !== null)
+const mcpEntriesWithSchema = mcpToolEntries.filter((e) => e.outputSchema)
 
 const tagCounts = { input: {}, output: {} }
 const scopeCounts = { input: {}, output: {} }
@@ -358,7 +379,8 @@ for (const entry of capabilities) {
 }
 
 blindSpots.push(
-  `Output schemas: statically exportable for ${toolEntriesWithSchema.length}/${toolEntriesWithSchema.length + toolEntriesWithout.length} DSH/DS Bot tools; the other ${toolEntriesWithout.length} are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source). MCP tools are all null (${mcpEntriesWithSchema.length} exported): their schema lives on the remote server.`,
+  `Output schemas: statically exportable for ${toolEntriesWithSchema.length}/${toolEntriesWithSchema.length + toolEntriesWithout.length} DSH/DS Bot tools; the other ${toolEntriesWithout.length} are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).`,
+  `MCP output schemas: ${mcpEntriesWithSchema.length} of ${mcpToolEntries.length} MCP tools have one. They come from one recorded read-only \`tools/list\` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.`,
   'Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is "unknown".',
   'Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is "installed/mounted", not "active".',
   'Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.',
@@ -376,6 +398,7 @@ const doc = {
     { path: 'raw/tools.json', sha256: toolsRaw.sha256, count: toolsRaw.data.tools.length },
     { path: 'raw/connectors.json', sha256: connectorsRaw.sha256, count: connectorsRaw.data.connected.length },
     { path: 'raw/skills.json', sha256: skillsRaw.sha256, count: skillsRaw.data.skills.length },
+    ...(mcpSnapshot ? [{ path: 'raw/mcp-output-schemas.json', sha256: null, count: mcpSnapshot.servers?.length ?? 0 }] : []),
     { path: 'profile package.json', sha256: null, count: scan.packages.length },
   ],
   stats: {
@@ -389,10 +412,11 @@ const doc = {
         withoutSchema: toolEntriesWithout.length,
       },
       mcp: {
-        total: capabilities.filter((e) => e.kind === 'mcp').length,
+        total: mcpToolEntries.length,
         withSchema: mcpEntriesWithSchema.length,
       },
     },
+    mcpProbe: probeSummary(mcpSnapshot),
     semantics: {
       vocabulary: SEMANTIC_TAGS,
       scopes: SCOPES,

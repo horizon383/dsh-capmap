@@ -17,10 +17,12 @@ test('README and the output-schema extractor agree on the evaluation boundary', 
   assert.match(source, /trust boundary/i)
 })
 
-test('README still states the four release boundaries', () => {
+test('README still states the release boundaries', () => {
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
-  assert.match(readme, /MCP output schemas are all `null`/)
+  assert.match(readme, /MCP output schemas are mostly unknown, not absent/)
+  assert.match(readme, /docs\/MCP-OUTPUT\.md/)
   assert.match(readme, /type-only/)
   assert.match(readme, /executor cannot call DSH tools/)
   assert.match(readme, /Only DSH host capabilities are covered/)
+  assert.match(readme, /docs\/COUNTS\.md/)
 })

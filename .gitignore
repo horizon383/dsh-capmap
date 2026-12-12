@@ -1,5 +1,6 @@
 node_modules/
 chains/out/
+raw/
 *.log
 .DS_Store
 Thumbs.db

@@ -10,7 +10,10 @@
   "scripts": {
     "test": "node test/run.mjs",
     "scan": "node tools/scan-capabilities.mjs",
-    "verify": "node bridges/verify.mjs"
+    "verify": "node bridges/verify.mjs",
+    "counts": "node tools/counts.mjs",
+    "mcp-probe": "node tools/mcp-tools-list.mjs",
+    "diff": "node tools/diff.mjs"
   },
   "license": "MIT"
 }
