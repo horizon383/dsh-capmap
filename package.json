@@ -1,0 +1,16 @@
+{
+  "name": "dsh-capability-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Queryable capability ledger, composition graph, data bridges and offline chain runner for a DeepSeek Harness host.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "scan": "node tools/scan-capabilities.mjs",
+    "verify": "node bridges/verify.mjs"
+  },
+  "license": "MIT"
+}
