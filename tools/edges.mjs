@@ -41,13 +41,25 @@ const NAMESPACE_TAGS = new Set(['name', 'id'])
 
 const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'))
 const entries = ledger.capabilities
-const producers = entries.filter((e) => e.kind === 'tool' && e.outputSchema)
+// An MCP tool that declared an outputSchema is a producer like any other tool:
+// the probe exists so its output can feed consumers, not only be recorded.
+const producers = entries.filter((e) => (e.kind === 'tool' || e.kind === 'mcp') && e.outputSchema)
 const consumers = entries.filter((e) => e.kind === 'tool' || e.kind === 'mcp')
 
 const { manifest, errors: manifestErrors } = loadManifest(ROOT)
 if (manifestErrors.length) {
   console.error(`capmap.manifest.json is invalid:\n  ${manifestErrors.join('\n  ')}`)
   process.exit(2)
+}
+
+// Declarations are applied by the scanner, not here. If the manifest is newer than
+// the ledger, the graph is being built from the previous declarations.
+const manifestFile = path.join(ROOT, 'capmap.manifest.json')
+if (manifest && fs.statSync(manifestFile).mtimeMs > fs.statSync(LEDGER).mtimeMs) {
+  console.error(
+    'warning: capmap.manifest.json is newer than capabilities.json, so the declarations it holds are not\n' +
+      '         in this graph yet. Run `npm run scan` (then `npm run counts`) before trusting edge counts.',
+  )
 }
 
 /** Field names the capability declared for one side, as a Set. */

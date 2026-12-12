@@ -361,7 +361,11 @@ if (command === 'chain') {
   }
 
   const hops = safePath.length
-  console.log(`chain ${from} -> ${to} (${hops} hop(s)${loose ? ', --loose' : ', safe mode'})`)
+  // The label must say which gates were waived: printing "safe mode" while
+  // --allow-destructive is on is a lie the reader cannot check.
+  const waivers = [loose && 'loose', allowIncomplete && 'incomplete', allowDestructive && 'destructive'].filter(Boolean)
+  const modeLabel = waivers.length ? `waived(${waivers.join('+')})` : 'safe mode'
+  console.log(`chain ${from} -> ${to} (${hops} hop(s), ${modeLabel})`)
   const startEntry = byId.get(from)
   const startRequired = Array.isArray(startEntry?.inputSchema?.required) ? startEntry.inputSchema.required : []
   if (startRequired.length) console.log(`  start: ${from} required=[${startRequired.join(', ')}] (user-provided)`)
@@ -418,15 +422,18 @@ if (command === 'plan') {
       tokens: plan.tokens,
       reason: plan.reason,
       waived: plan.waived ?? [],
+      weak: plan.weak === true,
       starts: plan.starts.map((candidate) => ({ id: candidate.entry.id, score: candidate.score })),
       ends: plan.ends.map((candidate) => ({ id: candidate.entry.id, score: candidate.score })),
       paths: plan.paths.map((route) => ({
         from: route.from,
         to: route.to,
         hops: route.hops,
-        worstTier: route.worstTier,
+        weakestEdge: route.weakest,
         score: route.score,
         coverage: Number(route.coverage.toFixed(2)),
+        quality: route.quality === 0 ? 'ok' : route.quality === 1 ? 'unnamed' : 'reversed',
+        problem: route.problem,
         path: route.path.map((step) => ({ node: step.node, edge: step.edge, coverage: requiredCoverage(step.edge) })),
       })),
       caveat: 'a suggestion from keyword matching plus the graph, not a guarantee; nothing was run',
@@ -461,9 +468,15 @@ if (command === 'plan') {
     process.exit(1)
   }
 
+  if (plan.weak) {
+    console.log('')
+    console.log('warning: no route names both ends exactly; every suggestion below is a loose match.')
+  }
   plan.paths.forEach((route, index) => {
     console.log('')
-    console.log(`${index + 1}. ${route.from} -> ${route.to}  (${route.hops} hop(s), weakest edge ${route.worstTier}, keyword coverage ${Math.round(route.coverage * 100)}%)`)
+    console.log(
+      `${index + 1}. ${route.from} -> ${route.to}  (${route.hops} hop(s); keyword coverage ${Math.round(route.coverage * 100)}%, weakest edge ${route.weakest}${route.problem ? `; ${route.problem}` : ''})`,
+    )
     route.path.forEach((step, hop) => {
       const mapping = step.edge.mappings[0]
       const left = mapping.fromField ?? 'whole output'
@@ -478,6 +491,15 @@ if (command === 'plan') {
       )
     })
   })
+  if (plan.waived?.length) {
+    console.log('')
+    console.log('other pairs connect only with a waiver:')
+    for (const route of plan.waived) {
+      console.log(
+        `  ${route.from} -> ${route.to}  (${route.hops} hop(s); keyword coverage ${Math.round(route.coverage * 100)}%, weakest edge ${route.weakest}${route.problem ? `; ${route.problem}` : ''})`,
+      )
+    }
+  }
   console.log('')
   console.log('note: these are suggestions from keyword matching plus the graph, not guarantees.')
   console.log('      nothing was run; check every hop before acting, and prefer the shortest route.')
