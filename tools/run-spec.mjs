@@ -14,12 +14,13 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import { joinLines, readLinesFromText } from '../bridges/join-lines.mjs'
 import { toFileContent } from '../bridges/text-to-file-content.mjs'
 import { toRepoPath } from '../bridges/path-scope-map.mjs'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const LEDGER = path.join(ROOT, 'capabilities.json')
 
@@ -28,6 +29,48 @@ const BRIDGES = {
   'join-lines': ({ lines }, options = {}) => ({ text: joinLines(lines, options) }),
   'text-to-file-content': ({ text }, options = {}) => ({ content: toFileContent(text, options) }),
   'path-scope-map': ({ path: localPath }, options = {}) => toRepoPath(localPath, options),
+}
+
+const FIXTURES_ROOT = path.join(ROOT, 'chains', 'fixtures')
+const OUT_ROOT = path.join(ROOT, 'chains', 'out')
+const SAFE_NAME = /^[a-z0-9][a-z0-9._-]*$/
+
+class SandboxError extends Error {
+  constructor(code, message) {
+    super(message)
+    this.name = 'SandboxError'
+    this.code = code
+  }
+}
+
+/** Resolve `candidate` and require it to stay inside `root`. */
+function resolveInside(root, candidate, label) {
+  const resolvedRoot = path.resolve(root)
+  const resolved = path.resolve(candidate)
+  if (resolved === resolvedRoot) throw new SandboxError('root-itself', `${label} must be a subdirectory, not the root: ${candidate}`)
+  if (!resolved.startsWith(resolvedRoot + path.sep)) {
+    throw new SandboxError('escape', `${label} escapes the sandbox ${resolvedRoot}: ${candidate}`)
+  }
+  return resolved
+}
+
+/** Resolve a spec-relative path inside a sandbox root, rejecting absolute and `..`. */
+function safeChild(root, relative, label) {
+  if (typeof relative !== 'string' || relative.length === 0) {
+    throw new SandboxError('invalid', `${label} must be a non-empty string`)
+  }
+  if (path.isAbsolute(relative)) throw new SandboxError('absolute', `${label} must be relative: ${relative}`)
+  if (relative.split(/[\\/]/).includes('..')) throw new SandboxError('dotdot', `${label} must not contain '..': ${relative}`)
+  return resolveInside(root, path.join(root, relative), label)
+}
+
+/** A run directory must be a direct child of chains/out. */
+function resolveRunDir(candidate, label) {
+  const resolved = resolveInside(OUT_ROOT, candidate, label)
+  if (path.dirname(resolved) !== path.resolve(OUT_ROOT)) {
+    throw new SandboxError('not-direct-child', `${label} must be a direct child of chains/out: ${candidate}`)
+  }
+  return resolved
 }
 
 const OFFLINE_ASSERTS = new Set(['exists', 'nonEmpty', 'equals', 'lineCount', 'bytesEqual', 'sha256Equal'])
@@ -108,10 +151,10 @@ function makeResolver(vars) {
 
 function resolveValue(ref, { resolve, fixturesDir, outDir }) {
   if (typeof ref === 'string' && ref.startsWith('file:')) {
-    return fs.readFileSync(path.join(outDir, ref.slice('file:'.length)))
+    return fs.readFileSync(safeChild(outDir, ref.slice('file:'.length), `assert file: reference`))
   }
   if (typeof ref === 'string' && ref.startsWith('fixture:')) {
-    return fs.readFileSync(path.join(fixturesDir, ref.slice('fixture:'.length)))
+    return fs.readFileSync(safeChild(fixturesDir, ref.slice('fixture:'.length), `assert fixture: reference`))
   }
   if (typeof ref === 'string' && ref.startsWith('param:')) return undefined
   return resolve(ref)
@@ -182,8 +225,43 @@ function main() {
     process.exit(2)
   }
 
-  const fixturesDir = path.resolve(options.fixtures ?? path.join(ROOT, 'chains', 'fixtures', spec.name))
-  const outDir = path.resolve(options.out ?? path.join(ROOT, 'chains', 'out', spec.name))
+  let fixturesDir
+  let outDir
+  let logPath
+  try {
+    if (!SAFE_NAME.test(String(spec.name ?? ''))) {
+      throw new SandboxError('unsafe-name', `spec.name must match ${SAFE_NAME}: ${JSON.stringify(spec.name)}`)
+    }
+    fixturesDir = options.fixtures
+      ? resolveInside(FIXTURES_ROOT, options.fixtures, '--fixtures')
+      : resolveInside(FIXTURES_ROOT, path.join(FIXTURES_ROOT, spec.name), 'fixtures directory')
+    outDir = options.out
+      ? resolveRunDir(options.out, '--out')
+      : resolveRunDir(path.join(OUT_ROOT, spec.name), 'run directory')
+    logPath = options.log
+      ? path.isAbsolute(options.log)
+        ? resolveInside(OUT_ROOT, options.log, '--log')
+        : safeChild(OUT_ROOT, options.log, '--log')
+      : null
+
+    for (const node of spec.nodes) {
+      if (node.kind === 'input') safeChild(fixturesDir, node.fixture, `node "${node.id}" fixture`)
+      if (node.kind === 'output') safeChild(outDir, node.file, `node "${node.id}" output file`)
+    }
+    for (const assert of spec.asserts ?? []) {
+      if (typeof assert.left === 'string' && assert.left.startsWith('file:')) safeChild(outDir, assert.left.slice(5), `assert left "${assert.left}"`)
+      if (typeof assert.right === 'string' && assert.right.startsWith('file:')) safeChild(outDir, assert.right.slice(5), `assert right "${assert.right}"`)
+      if (typeof assert.left === 'string' && assert.left.startsWith('fixture:')) safeChild(fixturesDir, assert.left.slice(8), `assert left "${assert.left}"`)
+      if (typeof assert.right === 'string' && assert.right.startsWith('fixture:')) safeChild(fixturesDir, assert.right.slice(8), `assert right "${assert.right}"`)
+    }
+  } catch (error) {
+    if (error instanceof SandboxError) {
+      console.error(`REFUSED ${spec.name}: ${error.message}`)
+      process.exit(2)
+    }
+    throw error
+  }
+
   fs.rmSync(outDir, { recursive: true, force: true })
   fs.mkdirSync(outDir, { recursive: true })
 
@@ -197,7 +275,7 @@ function main() {
     if (failed) break
     if (node.kind === 'input') {
       const fixtureRel = node.fixture
-      const text = fs.readFileSync(path.join(fixturesDir, fixtureRel), 'utf8')
+      const text = fs.readFileSync(safeChild(fixturesDir, fixtureRel, `node "${node.id}" fixture`), 'utf8')
       vars[node.id] = { text, path: fixtureRel, bytes: Buffer.byteLength(text, 'utf8'), sha256: sha256(Buffer.from(text, 'utf8')) }
       log.push(`node ${node.id} kind=input fixture=${fixtureRel} ${summarize(text)}`)
     } else if (node.kind === 'bridge') {
@@ -210,7 +288,7 @@ function main() {
       for (const field of fields) log.push(`  ${node.id}.${field} ${summarize(output[field])}`)
     } else if (node.kind === 'output') {
       const content = resolve(node.from)
-      const file = path.join(outDir, node.file)
+      const file = safeChild(outDir, node.file, `node "${node.id}" output file`)
       fs.mkdirSync(path.dirname(file), { recursive: true })
       fs.writeFileSync(file, bytesOf(content))
       vars[node.id] = { file: node.file, bytes: bytesOf(content).length, sha256: sha256(bytesOf(content)) }
@@ -240,7 +318,7 @@ function main() {
   }
 
   const output = log.join('\n') + '\n'
-  if (options.log) fs.writeFileSync(path.resolve(options.log), Buffer.from(output, 'utf8'))
+  if (logPath) fs.writeFileSync(logPath, Buffer.from(output, 'utf8'))
   process.stdout.write(output)
   process.exit(failed ? 1 : 0)
 }
