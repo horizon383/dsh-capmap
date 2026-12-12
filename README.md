@@ -32,6 +32,18 @@ node tools/cap.mjs stats
 `npm test` runs the offline bridge unit tests and the `local-roundtrip` chain
 (no DSH installation, no network). The second prints the ledger's counts.
 
+And when you do not know which tools to start from:
+
+```bash
+node tools/cap.mjs plan "open a terminal and read its output"
+```
+
+`plan` is rule-based: it scores capabilities by keyword overlap (rare words weigh
+more, a name match outweighs a description match), requires the pair to cover at
+least half of the goal's weight, then asks the graph for safe routes. It answers
+with at most three routes and says, every time, that they are suggestions rather
+than guarantees — it never calls a model and never runs anything.
+
 Then try:
 
 ```bash

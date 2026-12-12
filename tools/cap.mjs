@@ -11,6 +11,7 @@
  *   node tools/cap.mjs compose <tool-id>     whose inputs this tool's output can feed
  *   node tools/cap.mjs inputs <tool-id>      whose output can feed this tool
  *   node tools/cap.mjs chain <from> <to>     shortest usable route (BFS, at most 4 hops)
+ *   node tools/cap.mjs plan "<goal>"         candidate starts/ends from keywords, then 1-3 routes
  *
  * Add --json to any command for machine-readable output, and --all to list every
  * edge instead of the first page.
@@ -19,6 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGraph } from '../lib/graph.mjs'
+import { planGoal } from '../lib/plan.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const LEDGER = path.join(path.dirname(HERE), 'capabilities.json')
@@ -186,6 +188,7 @@ if (!command || command === 'help' || command === '--help') {
       '  node tools/cap.mjs compose <tool-id>',
       '  node tools/cap.mjs inputs <tool-id>',
       '  node tools/cap.mjs chain <from> <to>',
+      '  node tools/cap.mjs plan "<goal>"',
       '',
       'add --json for machine-readable output, --all to list every edge',
       'chain: safe mode by default (exact + semantic, no destructive/irreversible target, required fields filled);',
@@ -397,6 +400,87 @@ if (command === 'chain') {
   }
   const networks = safePath.filter((step) => byId.get(step.edge.to)?.sideEffects === 'network').length
   if (networks) console.log(`note: ${networks} hop(s) are network calls; every hop above is annotated.`)
+  process.exit(0)
+}
+
+if (command === 'plan') {
+  const goal = args.slice(1).join(' ').trim()
+  if (!goal) {
+    console.error('usage: node tools/cap.mjs plan "<goal description>"')
+    process.exit(2)
+  }
+  const search = graph()
+  const plan = planGoal(search, goal)
+  if (
+    out({
+      command: 'plan',
+      goal: plan.goal,
+      tokens: plan.tokens,
+      reason: plan.reason,
+      waived: plan.waived ?? [],
+      starts: plan.starts.map((candidate) => ({ id: candidate.entry.id, score: candidate.score })),
+      ends: plan.ends.map((candidate) => ({ id: candidate.entry.id, score: candidate.score })),
+      paths: plan.paths.map((route) => ({
+        from: route.from,
+        to: route.to,
+        hops: route.hops,
+        worstTier: route.worstTier,
+        score: route.score,
+        coverage: Number(route.coverage.toFixed(2)),
+        path: route.path.map((step) => ({ node: step.node, edge: step.edge, coverage: requiredCoverage(step.edge) })),
+      })),
+      caveat: 'a suggestion from keyword matching plus the graph, not a guarantee; nothing was run',
+    })
+  ) {
+    process.exit(plan.paths.length ? 0 : 1)
+  }
+
+  console.log(`plan "${goal}"  (rule-based: keyword match + composition graph, no model)`)
+  const list = (label, candidates) => {
+    if (!candidates.length) return
+    console.log('')
+    console.log(`${label}:`)
+    for (const candidate of candidates) console.log(`  ${String(candidate.score).padStart(2)}  ${candidate.entry.id}`)
+  }
+  list('start candidates', plan.starts)
+  list('end candidates', plan.ends)
+
+  if (plan.reason) {
+    console.log('')
+    console.log(plan.reason)
+    if (plan.waived?.length) {
+      console.log('')
+      console.log('a route exists only with a waiver:')
+      for (const route of plan.waived) {
+        console.log(
+          `  ${route.from} -> ${route.to}  (${route.hops} hop(s), ${Math.round(route.coverage * 100)}% of the goal); ` +
+            'rerun chain with --allow-incomplete / --loose / --allow-destructive to inspect it',
+        )
+      }
+    }
+    process.exit(1)
+  }
+
+  plan.paths.forEach((route, index) => {
+    console.log('')
+    console.log(`${index + 1}. ${route.from} -> ${route.to}  (${route.hops} hop(s), weakest edge ${route.worstTier}, keyword coverage ${Math.round(route.coverage * 100)}%)`)
+    route.path.forEach((step, hop) => {
+      const mapping = step.edge.mappings[0]
+      const left = mapping.fromField ?? 'whole output'
+      const coverage = requiredCoverage(step.edge)
+      const required =
+        coverage.status === 'unknown'
+          ? 'required: unknown'
+          : `required: filled=[${coverage.filled.join(', ')}] missing=[${coverage.missing.join(', ')}]`
+      console.log(
+        `     ${hop + 1}. ${step.node} -> ${step.edge.to} [${step.edge.confidence}] ` +
+          `${left} (${mapping.fromTag}@${mapping.fromScope}) -> ${mapping.toField} (${mapping.toTag}@${mapping.toScope}); ${required}`,
+      )
+    })
+  })
+  console.log('')
+  console.log('note: these are suggestions from keyword matching plus the graph, not guarantees.')
+  console.log('      nothing was run; check every hop before acting, and prefer the shortest route.')
   process.exit(0)
 }
 
