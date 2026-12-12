@@ -42,6 +42,14 @@ test('the hash ignores the statistics block and the entry order', () => {
   assert.equal(first, second)
 })
 
+test('the hash ignores key order inside an entry', () => {
+  // Re-serializing an entry must not look like a hand edit: keys are canonicalised
+  // at every level before hashing, arrays keep their order.
+  const one = contentHashOf({ capabilities: [{ id: 'tool:a', semantics: { scope: 'local', input: { p: { tag: 'path' } } } }] })
+  const two = contentHashOf({ capabilities: [{ semantics: { input: { p: { tag: 'path' } }, scope: 'local' }, id: 'tool:a' }] })
+  assert.equal(one, two)
+})
+
 test('a removed capability changes the hash', () => {
   const one = contentHashOf({ capabilities: [{ id: 'tool:a' }] })
   const two = contentHashOf({ capabilities: [{ id: 'tool:a' }, { id: 'tool:b' }] })

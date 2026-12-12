@@ -1,7 +1,7 @@
 {
   "format": "dsh-capabilities/1",
   "generatedBy": "tools/scan-capabilities.mjs",
-  "contentHash": "1860290bde945ab9b847a254e705f786aba87734eb824abc7353a9ef37e36363",
+  "contentHash": "6a15788b45e70302796d450cd7ada2067b95d579000945b4c96ddffc21932995",
   "manifest": {
     "file": "capmap.manifest.json",
     "declarations": 7,
@@ -93,7 +93,7 @@
     },
     {
       "path": "raw/mcp-output-schemas.json",
-      "sha256": null,
+      "sha256": "fc74adea6586683d8434f3fc07b0ff465396c4dbcb52831ad6ff7125ab102b58",
       "count": 2
     },
     {
