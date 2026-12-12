@@ -22,10 +22,11 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { deepLeaves, objectFields, topType } from '../lib/schema.mjs'
 import { labelOf, scopeForField, tagField } from '../lib/semantics.mjs'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'capabilities.json'), 'utf8'))
 const graph = JSON.parse(fs.readFileSync(path.join(ROOT, 'edges.json'), 'utf8'))
@@ -53,6 +54,17 @@ function compatible(a, b) {
   const from = topType(a)
   const to = topType(b)
   return from !== 'unknown' && from === to
+}
+
+/**
+ * Bridge ids are displayed with their scope pair (`path-scope-map:local-file->repo-file`),
+ * but coverage is aggregated per bridge family. The prefix is display-only;
+ * grouping uses this canonical id.
+ * @param {string} bridgeId
+ */
+export function bridgeFamily(bridgeId) {
+  const separator = bridgeId.indexOf(':')
+  return separator === -1 ? bridgeId : bridgeId.slice(0, separator)
 }
 
 function requiredFields(consumer) {
@@ -165,7 +177,7 @@ for (const producer of produced) {
         seen.add(bridgeId)
         const [kind, signature] = bridgeMeta(bridgeId)
         record(bridgeId, kind, signature, pairKey, { ...example, fromField: value.path, fromTag: value.tag, fromScope: value.scope })
-        if (IMPLEMENTED.has(bridgeId)) coveredByImplemented.add(input.name)
+        if (IMPLEMENTED.has(bridgeFamily(bridgeId))) coveredByImplemented.add(input.name)
       }
     }
     if (missing.every((field) => coveredByImplemented.has(field.name))) completablePairs.add(pairKey)
@@ -225,13 +237,17 @@ for (const edge of graph.edges) {
     bridgeId = 'text-to-file-content'
   }
   if (!bridgeId) continue
-  edgeCoverage.set(bridgeId, (edgeCoverage.get(bridgeId) ?? 0) + 1)
+  const family = bridgeFamily(bridgeId)
+  edgeCoverage.set(family, (edgeCoverage.get(family) ?? 0) + 1)
   coveredEdgeKeys.add(`${edge.from}->${edge.to}`)
-  if (IMPLEMENTED.has(bridgeId)) implementedEdgeKeys.add(`${edge.from}->${edge.to}`)
+  if (IMPLEMENTED.has(family)) implementedEdgeKeys.add(`${edge.from}->${edge.to}`)
 }
 
-const IMPLEMENTED_PROJECTION = new Set(['join-lines', 'path-scope-map', 'text-to-file-content'])
-const newPairsByBridge = new Map(list.map((b) => [b.bridge, b.edges]))
+const newPairsByBridge = new Map()
+for (const candidate of list) {
+  const family = bridgeFamily(candidate.bridge)
+  newPairsByBridge.set(family, (newPairsByBridge.get(family) ?? 0) + candidate.edges)
+}
 const projections = [...new Set([...IMPLEMENTED, ...edgeCoverage.keys()])]
   .map((id) => ({
     bridge: id,
@@ -272,4 +288,4 @@ else {
   console.log(`  ${cleanedPairSet.size} type-only edges become clean; ${completablePairs.size} pairs become fully composable`)
   console.log(`  clean connections ${out.cleanEdges} -> ${projected}`)
 }
-fs.writeFileSync(path.join(ROOT, 'bridges', 'gaps.json'), JSON.stringify(out2, null, 2) + '\n')
+if (!process.argv.includes('--stdout')) fs.writeFileSync(path.join(ROOT, 'bridges', 'gaps.json'), JSON.stringify(out2, null, 2) + '\n')

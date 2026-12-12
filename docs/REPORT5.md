@@ -84,11 +84,16 @@ PASS path-scope-map maps real ledger paths and rejects an outside one — 4 file
 | 现有 clean 边（exact+semantic） | 81 |
 | `path-scope-map` 清掉的 type-only 边 | 36 |
 | `text-to-file-content` 清掉的 type-only 边 | 3 |
-| 三个桥合计变成「必填齐全」的新配对 | 6 |
-| 去重后 clean connections | **124**（81+36+3+6=126，重叠 2） |
+| 三个桥合计变成「必填齐全」的新配对 | 12 |
+| 去重后 clean connections | **130**（81+36+3+12=132，重叠 2） |
+
+> **更正（评审 P0-1）**：本表初版写作「6 / 124」。原因是 `path-scope-map` 的候选 id 带
+> 作用域前缀（`path-scope-map:local-file->repo-file`），而覆盖率判断用裸族名
+> `IMPLEMENTED.has(id)`，永远 miss，导致该桥贡献的 6 个必填齐全配对未被计入。
+> 现已把聚合边界统一为族名（前缀仅用于展示），实测为 **12 / 130**。
 
 `chain read write` 通过桥的路径是：read.lines →(join-lines)→ content →(补齐)→ write，
-即「81 → 124」里的 `tool:read->tool:write` 这一对。注意：桥作为新节点会让图多出两跳
+即「81 → 130」里的 `tool:read->tool:write` 这一对。注意：桥作为新节点会让图多出两跳
 （A→bridge、bridge→B），所以若按原始边条数算会接近翻倍；这里报的是**连通对**，不是边条数。
 
 ## 5. 下一个真瓶颈

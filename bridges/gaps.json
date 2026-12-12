@@ -4415,129 +4415,29 @@
     }
   ],
   "edgeCoverage": {
+    "path-scope": 33,
     "path-scope-map": 36,
-    "path-scope:local-dir->unknown": 10,
-    "path-scope:local-file->local-dir": 11,
-    "path-scope:local-file->unknown": 12,
     "text-to-file-content": 3,
-    "whole-string:query->content": 1,
-    "whole-string:query->id": 9,
-    "whole-string:query->name": 6,
-    "whole-string:query->none": 1,
-    "whole-string:query->path": 2,
-    "whole-string:query->pattern": 1,
-    "whole-string:query->query": 1,
-    "whole-string:query->unlabeled": 2,
-    "whole-string:query->url": 1,
-    "whole-string:text->content": 5,
-    "whole-string:text->id": 70,
-    "whole-string:text->name": 48,
-    "whole-string:text->none": 8,
-    "whole-string:text->path": 16,
-    "whole-string:text->pattern": 8,
-    "whole-string:text->query": 15,
-    "whole-string:text->unlabeled": 16,
-    "whole-string:text->url": 8,
-    "whole-string:unlabeled->content": 23,
-    "whole-string:unlabeled->id": 205,
-    "whole-string:unlabeled->name": 137,
-    "whole-string:unlabeled->none": 22,
-    "whole-string:unlabeled->path": 46,
-    "whole-string:unlabeled->pattern": 23,
-    "whole-string:unlabeled->query": 45,
-    "whole-string:unlabeled->unlabeled": 45,
-    "whole-string:unlabeled->url": 23
+    "whole-string": 787
   },
   "projections": [
     {
-      "bridge": "whole-string:unlabeled->id",
+      "bridge": "whole-string",
       "implemented": false,
-      "existingTypeOnlyCleaned": 205,
-      "newPairsUnlocked": 205
-    },
-    {
-      "bridge": "whole-string:unlabeled->name",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 137,
-      "newPairsUnlocked": 137
-    },
-    {
-      "bridge": "whole-string:text->id",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 70,
-      "newPairsUnlocked": 70
-    },
-    {
-      "bridge": "whole-string:text->name",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 48,
-      "newPairsUnlocked": 48
-    },
-    {
-      "bridge": "whole-string:unlabeled->path",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 46,
-      "newPairsUnlocked": 46
-    },
-    {
-      "bridge": "whole-string:unlabeled->unlabeled",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 45,
-      "newPairsUnlocked": 45
-    },
-    {
-      "bridge": "whole-string:unlabeled->query",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 45,
-      "newPairsUnlocked": 45
-    },
-    {
-      "bridge": "whole-string:unlabeled->content",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 23,
-      "newPairsUnlocked": 23
-    },
-    {
-      "bridge": "whole-string:unlabeled->pattern",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 23,
-      "newPairsUnlocked": 23
-    },
-    {
-      "bridge": "whole-string:unlabeled->url",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 23,
-      "newPairsUnlocked": 23
-    },
-    {
-      "bridge": "whole-string:unlabeled->none",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 22,
-      "newPairsUnlocked": 22
+      "existingTypeOnlyCleaned": 787,
+      "newPairsUnlocked": 782
     },
     {
       "bridge": "path-scope-map",
       "implemented": true,
       "existingTypeOnlyCleaned": 36,
+      "newPairsUnlocked": 26
+    },
+    {
+      "bridge": "path-scope",
+      "implemented": false,
+      "existingTypeOnlyCleaned": 33,
       "newPairsUnlocked": 0
-    },
-    {
-      "bridge": "whole-string:text->unlabeled",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 16,
-      "newPairsUnlocked": 16
-    },
-    {
-      "bridge": "whole-string:text->path",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 16,
-      "newPairsUnlocked": 16
-    },
-    {
-      "bridge": "whole-string:text->query",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 15,
-      "newPairsUnlocked": 15
     },
     {
       "bridge": "text-to-file-content",
@@ -4546,117 +4446,27 @@
       "newPairsUnlocked": 22
     },
     {
-      "bridge": "whole-string:query->id",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 9,
-      "newPairsUnlocked": 9
-    },
-    {
-      "bridge": "whole-string:text->none",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 8,
-      "newPairsUnlocked": 8
-    },
-    {
-      "bridge": "whole-string:text->pattern",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 8,
-      "newPairsUnlocked": 8
-    },
-    {
-      "bridge": "whole-string:text->url",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 8,
-      "newPairsUnlocked": 8
-    },
-    {
-      "bridge": "path-scope:local-file->unknown",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 12,
-      "newPairsUnlocked": 0
-    },
-    {
-      "bridge": "whole-string:query->name",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 6,
-      "newPairsUnlocked": 6
-    },
-    {
-      "bridge": "path-scope:local-file->local-dir",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 11,
-      "newPairsUnlocked": 0
-    },
-    {
-      "bridge": "path-scope:local-dir->unknown",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 10,
-      "newPairsUnlocked": 0
-    },
-    {
-      "bridge": "whole-string:text->content",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 5,
-      "newPairsUnlocked": 0
-    },
-    {
-      "bridge": "whole-string:query->unlabeled",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 2,
-      "newPairsUnlocked": 2
-    },
-    {
-      "bridge": "whole-string:query->path",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 2,
-      "newPairsUnlocked": 2
-    },
-    {
       "bridge": "join-lines",
       "implemented": true,
       "existingTypeOnlyCleaned": 0,
       "newPairsUnlocked": 2
-    },
-    {
-      "bridge": "whole-string:query->none",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 1,
-      "newPairsUnlocked": 1
-    },
-    {
-      "bridge": "whole-string:query->query",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 1,
-      "newPairsUnlocked": 1
-    },
-    {
-      "bridge": "whole-string:query->content",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 1,
-      "newPairsUnlocked": 1
-    },
-    {
-      "bridge": "whole-string:query->pattern",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 1,
-      "newPairsUnlocked": 1
-    },
-    {
-      "bridge": "whole-string:query->url",
-      "implemented": false,
-      "existingTypeOnlyCleaned": 1,
-      "newPairsUnlocked": 1
     }
   ],
-  "completablePairs": 6,
+  "completablePairs": 12,
   "completable": [
+    "tool:edit->mcp:notion.notion-create-file-upload",
+    "tool:grep->mcp:notion.notion-create-file-upload",
     "tool:load_workspace_dependencies->tool:pwsh",
+    "tool:present->mcp:notion.notion-create-file-upload",
     "tool:present->tool:exit_plan_mode",
+    "tool:read->mcp:notion.notion-create-file-upload",
     "tool:read->tool:pwsh",
     "tool:read->tool:write",
+    "tool:read_image->mcp:notion.notion-create-file-upload",
     "tool:terminal_read->tool:exit_plan_mode",
-    "tool:user_terminal_read->tool:exit_plan_mode"
+    "tool:user_terminal_read->tool:exit_plan_mode",
+    "tool:write->mcp:notion.notion-create-file-upload"
   ],
   "cleanedTypeOnlyEdges": 39,
-  "projectedClean": 124
+  "projectedClean": 130
 }
