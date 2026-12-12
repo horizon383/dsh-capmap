@@ -11,6 +11,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { contentHashOf } from '../lib/ledger-hash.mjs'
 
 const DRIVE_PATH = /\b[A-Za-z]:[\\/][^\s"']*/g
 
@@ -47,6 +48,10 @@ function main() {
   const ledger = JSON.parse(before)
   const hits = []
   const scrubbed = scrubLedger(ledger, hits)
+  // Scrubbing rewrites capability fields, so the content identity must be
+  // recomputed before the file is written; a stale hash would make
+  // tools/diff.mjs report content it already has.
+  if (hits.length) scrubbed.contentHash = contentHashOf(scrubbed)
   const after = JSON.stringify(scrubbed, null, 2) + '\n'
 
   if (process.argv.includes('--check')) {

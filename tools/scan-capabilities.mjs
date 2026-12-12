@@ -23,6 +23,7 @@ import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
 import { mcpOutputFor, probeSummary, splitMcpId } from '../lib/mcp-output.mjs'
 import { applyDeclaration, loadManifest } from '../lib/manifest.mjs'
+import { contentHashOf, sortById } from '../lib/ledger-hash.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
@@ -402,9 +403,18 @@ blindSpots.push(
   'Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.',
 )
 
+/**
+ * Stable identity of the capability content, independent of the statistics block
+ * and of any timestamp: sha256 over the id-sorted entries. `tools/diff.mjs` uses
+ * it to say whether two ledgers hold the same content without comparing bytes.
+ */
+const sortedCapabilities = sortById(capabilities)
+const contentHash = contentHashOf({ capabilities: sortedCapabilities })
+
 const doc = {
   format: FORMAT,
   generatedBy: 'tools/scan-capabilities.mjs',
+  contentHash,
   manifest: manifest ? { file: 'capmap.manifest.json', declarations: manifest.capabilities.length } : null,
   harness: { version: scan.harness.version, package: scan.harness.name },
   profile: { name: scan.profile.name, bundles: scan.profile.bundles, dependencies: scan.profile.dependencies },
@@ -447,7 +457,7 @@ const doc = {
       },
     },
   },
-  capabilities: capabilities.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+  capabilities: sortedCapabilities,
   blindSpots,
 }
 

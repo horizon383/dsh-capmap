@@ -87,6 +87,16 @@ builds instead of quietly dropping an edge, and a tool that declares nothing is
 unaffected. The three data bridges declare their output, so
 `node tools/cap.mjs chain read write` says which bridge would close the gap.
 
+### Change tracking
+
+The ledger carries a `contentHash`: a sha256 over the id-sorted capability
+entries, computed before the statistics block, so it identifies content rather
+than bytes and has no timestamp in it. `node tools/diff.mjs <old> <new>` compares
+two ledgers and prints which capabilities appeared, disappeared or changed (per
+top-level field), plus the edge-count delta when an `edges.json` sits beside each
+one. It also warns when a ledger's recorded hash does not match its content,
+which is what a hand-edited file looks like.
+
 ## Known boundaries
 
 - **MCP output schemas are mostly unknown, not absent.** `tools/mcp-tools-list.mjs`

@@ -1,6 +1,7 @@
 {
   "format": "dsh-capabilities/1",
   "generatedBy": "tools/scan-capabilities.mjs",
+  "contentHash": "1860290bde945ab9b847a254e705f786aba87734eb824abc7353a9ef37e36363",
   "manifest": {
     "file": "capmap.manifest.json",
     "declarations": 7
