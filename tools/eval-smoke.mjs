@@ -82,36 +82,51 @@ function runTask(task) {
 
 const records = tasks.map(runTask)
 
+/**
+ * Every rate is reported per task shape, because adding two single-step tasks to
+ * a seven-task denominator changes a percentage without saying anything about
+ * composition: a single-step task is reachable by definition, and it has no hops
+ * to fill. Mixing them made 2/5 multi-hop look like 4/7.
+ */
 function summarize(list) {
-  const reachable = list.filter((r) => r.mode !== null)
-  const unreachable = list.filter((r) => r.mode === null)
-  const reachableSafe = reachable.filter((r) => r.mode === 'single-step' || r.mode === 'safe').length
-  const judged = reachable.filter((r) => ['correct', 'wrong', 'unclear'].includes(r.review?.verdict))
+  const singleStep = list.filter((record) => record.mode === 'single-step')
+  const multiHop = list.filter((record) => record.mode !== 'single-step')
+  const reachableSafe = (records) => records.filter((record) => record.mode !== null && record.mode !== 'single-step' && record.mode === 'safe')
+  const reachableAny = (records) => records.filter((record) => record.mode !== null && record.mode !== 'single-step')
+  const judged = multiHop.filter((r) => r.mode !== null && ['correct', 'wrong', 'unclear'].includes(r.review?.verdict))
   const correct = judged.filter((r) => r.review.verdict === 'correct').length
+  const unreachable = list.filter((r) => r.mode === null)
   const unreachableJudged = unreachable.filter((r) => String(r.review?.verdict ?? '').startsWith('unreachable-'))
   const unreachableAgreed = unreachableJudged.filter((r) => r.review.verdict === 'unreachable-agreed').length
-  let hops = 0
-  let completeHops = 0
-  for (const record of list) {
-    for (const hop of record.hops) {
-      hops += 1
-      if (hop.coverage.status === 'complete') completeHops += 1
+
+  const tally = (records) => {
+    let hops = 0
+    let complete = 0
+    for (const record of records) {
+      for (const hop of record.hops) {
+        hops += 1
+        if (hop.coverage.status === 'complete') complete += 1
+      }
     }
+    return { hops, complete }
   }
+
+  const safe = tally(reachableSafe(list))
+  const waived = tally(reachableAny(list).filter((record) => record.mode !== 'safe'))
+
   return {
     tasks: list.length,
-    reachableSafe,
-    reachableAny: reachable.length,
-    reachabilitySafe: list.length ? reachableSafe / list.length : 0,
-    reachabilityAny: list.length ? reachable.length / list.length : 0,
+    singleStep: singleStep.length,
+    multiHop: multiHop.length,
+    reachabilitySingle: { safe: singleStep.length, any: singleStep.length, n: singleStep.length },
+    reachabilityMulti: { safe: reachableSafe(list).length, any: reachableAny(list).length, n: multiHop.length },
     judged: judged.length,
     correct,
     correctness: judged.length ? correct / judged.length : null,
     unreachableJudged: unreachableJudged.length,
     unreachableAgreed,
-    hops,
-    completeHops,
-    requiredFieldSuccess: hops ? completeHops / hops : null,
+    requiredSafe: safe,
+    requiredWaived: waived,
   }
 }
 
@@ -142,16 +157,22 @@ lines.push('')
 lines.push('| metric | value | definition |')
 lines.push('|---|---|---|')
 lines.push(
-  `| path reachability, safe mode | ${pct(summary.reachabilitySafe)} (${summary.reachableSafe}/${summary.tasks}) | a path exists with no waiver: exact/semantic edges, filled required fields, no destructive target |`,
+  `| reachability, single-step | ${summary.reachabilitySingle.safe}/${summary.reachabilitySingle.n} | the capability exists with an input schema; there is no hop to judge |`,
 )
 lines.push(
-  `| path reachability, any waiver | ${pct(summary.reachabilityAny)} (${summary.reachableAny}/${summary.tasks}) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |`,
+  `| reachability, multi-hop, safe | ${pct(summary.reachabilityMulti.safe / summary.reachabilityMulti.n)} (${summary.reachabilityMulti.safe}/${summary.reachabilityMulti.n}) | a path exists with no waiver: exact/semantic edges, filled required fields, no destructive or irreversible target |`,
 )
 lines.push(
-  `| path correctness | ${pct(summary.correctness)} (${summary.correct}/${summary.judged} reachable) | the reviewer judged the hops actually usable for the stated goal |`,
+  `| reachability, multi-hop, any waiver | ${pct(summary.reachabilityMulti.any / summary.reachabilityMulti.n)} (${summary.reachabilityMulti.any}/${summary.reachabilityMulti.n}) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |`,
 )
 lines.push(
-  `| required-field completion | ${pct(summary.requiredFieldSuccess)} (${summary.completeHops}/${summary.hops} hops) | hops whose target required fields are all filled or defaulted |`,
+  `| path correctness, multi-hop | ${pct(summary.correctness)} (${summary.correct}/${summary.judged} reachable) | the reviewer judged the hops actually usable for the goal; single-step tasks have no hops and are excluded |`,
+)
+lines.push(
+  `| required-field completion, safe routes | ${pct(summary.requiredSafe.hops ? summary.requiredSafe.complete / summary.requiredSafe.hops : null)} (${summary.requiredSafe.complete}/${summary.requiredSafe.hops} hops) | hops whose target required fields are filled or defaulted, on routes that needed no waiver |`,
+)
+lines.push(
+  `| required-field completion, waived routes | ${pct(summary.requiredWaived.hops ? summary.requiredWaived.complete / summary.requiredWaived.hops : null)} (${summary.requiredWaived.complete}/${summary.requiredWaived.hops} hops) | the same, on routes that only exist with a gate open; kept separate so it cannot flatter the safe number |`,
 )
 lines.push(
   `| unreachable agreement | ${summary.unreachableAgreed}/${summary.unreachableJudged} | "no path" tasks the reviewer agrees are genuinely not composable with today's edges |`,
@@ -224,6 +245,7 @@ if (check) {
 
 fs.writeFileSync(REPORT, md)
 console.log(
-  `wrote docs/eval/smoke-report.md: reachability ${pct(summary.reachabilitySafe)} safe / ${pct(summary.reachabilityAny)} ` +
-    `with waivers, correctness ${pct(summary.correctness)}, required fields ${pct(summary.requiredFieldSuccess)}`,
+  `wrote docs/eval/smoke-report.md: multi-hop reachability ${summary.reachabilityMulti.safe}/${summary.reachabilityMulti.n} safe, ` +
+    `${summary.reachabilityMulti.any}/${summary.reachabilityMulti.n} with waivers; correctness ${pct(summary.correctness)}; ` +
+    `required fields ${summary.requiredSafe.complete}/${summary.requiredSafe.hops} on safe routes`,
 )

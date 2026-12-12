@@ -4,8 +4,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { createGraph } from '../../lib/graph.mjs'
 
 const ROOT = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))))
+const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'capabilities.json'), 'utf8'))
+const edges = JSON.parse(fs.readFileSync(path.join(ROOT, 'edges.json'), 'utf8'))
 
 function run(args) {
   return spawnSync(process.execPath, ['tools/eval-smoke.mjs', ...args], { cwd: ROOT, encoding: 'utf8' })
@@ -33,11 +36,20 @@ test('reachability and correctness are computed from the graph, not hand-written
   const { summary, records } = JSON.parse(result.stdout)
   assert.equal(summary.tasks, 10)
   assert.equal(records.length, 10)
+  assert.equal(summary.singleStep + summary.multiHop, summary.tasks)
   // Safe reachability can never exceed reachability with waivers.
-  assert.ok(summary.reachableSafe <= summary.reachableAny)
-  // Correctness is judged only on reachable tasks.
-  assert.equal(summary.judged, records.filter((r) => r.mode !== null && ['correct', 'wrong', 'unclear'].includes(r.review?.verdict)).length)
-  // Every reachable task has at least one hop, and every hop carries a coverage verdict.
+  assert.ok(summary.reachabilityMulti.safe <= summary.reachabilityMulti.any)
+  assert.ok(summary.reachabilityMulti.any <= summary.reachabilityMulti.n)
+  // Correctness is judged only on multi-hop tasks that were reached: a
+  // single-step task has no hops, so counting it flatters the rate.
+  const multiHopJudged = records.filter(
+    (r) => r.mode && r.mode !== 'single-step' && ['correct', 'wrong', 'unclear'].includes(r.review?.verdict),
+  )
+  assert.equal(summary.judged, multiHopJudged.length)
+  // Required-field completion is split: only safe-route hops in the safe number.
+  assert.ok(summary.requiredSafe.hops + summary.requiredWaived.hops > 0)
+  assert.ok(summary.requiredSafe.complete <= summary.requiredSafe.hops)
+  // Every reachable multi-hop task has at least one hop, and every hop carries a coverage verdict.
   for (const record of records.filter((r) => r.mode && r.mode !== 'single-step')) {
     assert.ok(record.hops.length > 0, record.id)
     for (const hop of record.hops) assert.ok(['complete', 'incomplete', 'unknown'].includes(hop.coverage.status))
@@ -53,9 +65,13 @@ test('a known-good sequential task is reachable in safe mode', () => {
   assert.equal(q2.hops[0].coverage.status, 'complete')
 })
 
-test('a destructive target is never reachable in safe mode', () => {
-  const result = run(['--json'])
-  const { records } = JSON.parse(result.stdout)
-  const g2 = records.find((record) => record.id === 'G2')
-  assert.equal(g2.mode, null)
+test('a destructive gate is tested on a target that really has an in-edge', () => {
+  // job_list has no outgoing edge at all, so "G2 has no path" proves nothing
+  // about the destructive/irreversible gate. job_output -> job_kill is a real
+  // semantic edge into an irreversible tool.
+  const graph = createGraph({ ledger, edges })
+  assert.equal(graph.findPath('tool:job_output', 'tool:job_kill'), null)
+  const allowed = graph.findPath('tool:job_output', 'tool:job_kill', { allowDestructive: true, allowIncomplete: true })
+  assert.ok(allowed && allowed.length === 1, 'the edge itself exists')
+  assert.equal(graph.byId.get('tool:job_kill').irreversible, true)
 })
