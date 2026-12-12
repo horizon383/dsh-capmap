@@ -13,8 +13,10 @@ test('cap.mjs works from a directory containing spaces and non-ASCII characters'
   fs.rmSync(tmp, { recursive: true, force: true })
   fs.mkdirSync(path.join(tmp, 'tools'), { recursive: true })
   fs.copyFileSync(path.join(ROOT, 'tools', 'cap.mjs'), path.join(tmp, 'tools', 'cap.mjs'))
+  fs.cpSync(path.join(ROOT, 'lib'), path.join(tmp, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(ROOT, 'capabilities.json'), path.join(tmp, 'capabilities.json'))
   fs.copyFileSync(path.join(ROOT, 'edges.json'), path.join(tmp, 'edges.json'))
+  const ledger = JSON.parse(fs.readFileSync(path.join(tmp, 'capabilities.json'), 'utf8'))
   try {
     const result = spawnSync(process.execPath, ['tools/cap.mjs', 'stats'], {
       cwd: tmp,
@@ -22,7 +24,7 @@ test('cap.mjs works from a directory containing spaces and non-ASCII characters'
       env: process.env,
     })
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /223 capabilities/)
+    assert.match(result.stdout, new RegExp(`${ledger.capabilities.length} capabilities`))
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }

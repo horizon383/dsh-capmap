@@ -1,0 +1,113 @@
+{
+  "note": "The evaluation smoke task list. Levels follow the four-level framing in docs/EVAL-PLAN.md: single-step, sequential, parallel, graph. `from`/`to` are capability ids; omit `to` for a single-step task. `review` is a human judgement of the path the graph returned: correct | wrong | unclear for a reachable task, unreachable-agreed | unreachable-wrong for one with no path. Never edit a verdict to make a number look better.",
+  "tasks": [
+    {
+      "id": "S1",
+      "level": "single-step",
+      "goal": "read one local file",
+      "from": "tool:read",
+      "review": {
+        "verdict": "correct",
+        "reason": "read exists with a real input schema; its only required field is user-provided, which is exactly what a single-step task is."
+      }
+    },
+    {
+      "id": "S2",
+      "level": "single-step",
+      "goal": "run a web search",
+      "from": "tool:web_search",
+      "review": {
+        "verdict": "correct",
+        "reason": "web_search exists and takes a user-supplied query."
+      }
+    },
+    {
+      "id": "Q1",
+      "level": "sequential",
+      "goal": "save a terminal session's visible output to a local file",
+      "from": "tool:terminal_read",
+      "to": "tool:write",
+      "review": {
+        "verdict": "wrong",
+        "reason": "the only path runs terminal_read -> edit -> write. edit applies a string patch to an existing file, so it cannot receive a terminal dump; it also needs file_path, which nothing fills, and write.content stays missing. The route is graph-plausible and operationally useless."
+      }
+    },
+    {
+      "id": "Q2",
+      "level": "sequential",
+      "goal": "search the web, then fetch the page a result points at",
+      "from": "tool:web_search",
+      "to": "tool:web_fetch",
+      "review": {
+        "verdict": "correct",
+        "reason": "exact edge sources[].url (url@external) -> url (url@external), the single required field is filled, and the side effect of the target is network as expected."
+      }
+    },
+    {
+      "id": "Q3",
+      "level": "sequential",
+      "goal": "grep a repository and write the matching lines to a file",
+      "from": "tool:grep",
+      "to": "tool:write",
+      "review": {
+        "verdict": "wrong",
+        "reason": "the semantic edge offers grep.matches[].path, a path to a matched file, as write's target file_path; the matched lines themselves have no edge and content stays missing. Same tag and scope, different meaning."
+      }
+    },
+    {
+      "id": "Q4",
+      "level": "sequential",
+      "goal": "read a file and write its content back to disk",
+      "from": "tool:read",
+      "to": "tool:write",
+      "review": {
+        "verdict": "wrong",
+        "reason": "read.file_path, the source file, is offered as write's target, and write.content is missing, so walking it would truncate the source. This is the join-lines gap that docs/BRIDGE-GAPS.md ranks first."
+      }
+    },
+    {
+      "id": "Q5",
+      "level": "parallel",
+      "goal": "list a GitHub repository's issues and comment on one of them",
+      "from": "mcp:github.list_issues",
+      "to": "mcp:github.add_issue_comment",
+      "review": {
+        "verdict": "unreachable-agreed",
+        "reason": "list_issues is an MCP tool with no known output schema, so it has no outgoing edge at all; issue_number has no visible producer. Reporting no path is correct."
+      }
+    },
+    {
+      "id": "Q6",
+      "level": "sequential",
+      "goal": "read a file from a GitHub repository and update it in place",
+      "from": "mcp:github.get_file_contents",
+      "to": "mcp:github.create_or_update_file",
+      "review": {
+        "verdict": "unreachable-agreed",
+        "reason": "get_file_contents has no output schema (the MCP tools/list probe could not read one), so it produces nothing the graph can route. docs/MCP-OUTPUT.md tracks the cause."
+      }
+    },
+    {
+      "id": "G1",
+      "level": "graph",
+      "goal": "find the working directory, open a terminal there, and read what it printed",
+      "from": "tool:working_directory",
+      "to": "tool:terminal_read",
+      "review": {
+        "verdict": "correct",
+        "reason": "cwd (dir@local-dir) -> terminal_open.cwd, then sessionId (id@session) -> terminal_read.sessionId. terminal_open.type has no default and is correctly reported missing, so the task needs one user constant; the route itself is right."
+      }
+    },
+    {
+      "id": "G2",
+      "level": "graph",
+      "goal": "list background jobs and kill one of them",
+      "from": "tool:job_list",
+      "to": "tool:job_kill",
+      "review": {
+        "verdict": "unreachable-agreed",
+        "reason": "job_list has no consumer: its output schema does not put a job id where job_kill's job_id would take one. The gate would also refuse job_kill in safe mode because it is irreversible, so no path is the right answer."
+      }
+    }
+  ]
+}
