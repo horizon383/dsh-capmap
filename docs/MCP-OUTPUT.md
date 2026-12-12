@@ -28,6 +28,7 @@ file through `lib/mcp-output.mjs` and gives every MCP entry one of these verdict
 | `ok` | `tools/list` answered; each tool either declares `outputSchema` or does not | schema filled, or "declared no outputSchema" |
 | `declared-none` | answered, but no tool declares `outputSchema` | "declared no outputSchema" |
 | `auth-required` | HTTP 401/403: the credential is not available to the probe | "credential stays inside DS Bot" |
+| `missing-env` | a header references an environment variable that is not set, so no request was sent | "environment variable(s) not set" |
 | `http-error` | any other non-2xx answer | HTTP status recorded |
 | `connect-failed` | DNS/TCP/TLS failure | "endpoint could not be reached" |
 | `timeout` | the deadline passed | "request timed out" |
@@ -59,14 +60,25 @@ declarations:
 | `https://mcp.deepwiki.com/mcp` | 3 | 3 |
 | `https://mcp.context7.com/mcp` | 2 | 0 |
 
+The DeepWiki response is recorded in
+[`bridges/test/fixtures/mcp-deepwiki.json`](../bridges/test/fixtures/mcp-deepwiki.json)
+and replayed by the test suite (`mcp-probe.test.mjs`), so that row can be checked
+without the network.
+
 So servers do declare output schemas, and the parser handles both an SSE-framed
 and a plain JSON reply. What is missing here is a credential, nothing else.
+
+A probed schema is not decoration: `tools/edges.mjs` and `lib/plan.mjs` accept an
+MCP tool as a producer as soon as it has an `outputSchema`, so the next successful
+probe will produce edges and start routes. A test injects one to keep that path
+honest while the real ledger has none.
 
 ## Completing it
 
 Put the endpoint and a header referencing an environment variable in
-`raw/mcp-servers.json` (values of the form `$NAME` are read from the environment
-at run time, so no secret is ever written to a file):
+`raw/mcp-servers.json`. A `$NAME` anywhere inside a header value is replaced from
+the environment at run time (the whole value does not have to be the variable), so
+no secret is ever written to a file:
 
 ```json
 {

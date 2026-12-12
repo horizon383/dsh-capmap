@@ -56,19 +56,28 @@ function readConfig() {
   }
 }
 
+/**
+ * Substitute `$NAME` anywhere inside a header value, so the documented
+ * `Authorization: Bearer $GITHUB_TOKEN` works as written. Returns the missing
+ * names instead of a failing request: a local configuration gap is not an
+ * authentication failure, and must not be recorded as one.
+ */
 function expandHeaders(headers) {
   const out = {}
+  const missing = []
   for (const [key, value] of Object.entries(headers ?? {})) {
-    const match = /^\$([A-Za-z_][A-Za-z0-9_]*)$/.exec(String(value))
-    if (match) {
-      const resolved = process.env[match[1]]
-      if (!resolved) return { error: `environment variable ${match[1]} is not set (header ${key})` }
-      out[key] = resolved
-    } else {
-      out[key] = String(value)
-    }
+    const text = String(value)
+    const resolved = text.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (whole, name) => {
+      const found = process.env[name]
+      if (!found) {
+        missing.push(name)
+        return whole
+      }
+      return found
+    })
+    out[key] = resolved
   }
-  return { headers: out }
+  return missing.length ? { headers: out, missing } : { headers: out }
 }
 
 /** One JSON-RPC request over streamable HTTP, returning the parsed result. */
@@ -158,9 +167,9 @@ async function probe(server) {
     return record
   }
   const expanded = expandHeaders(server.headers)
-  if (expanded.error) {
-    record.status = 'auth-required'
-    record.reason = expanded.error
+  if (expanded.missing) {
+    record.status = 'missing-env'
+    record.reason = `environment variable(s) not set: ${[...new Set(expanded.missing)].join(', ')}`
     return record
   }
 

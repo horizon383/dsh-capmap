@@ -1,0 +1,62 @@
+{
+  "format": "dsh-mcp-output-schemas/1",
+  "generatedBy": "tools/mcp-tools-list.mjs",
+  "protocolVersion": "2025-06-18",
+  "request": "initialize + notifications/initialized + tools/list (read-only, no tool is called)",
+  "summary": {
+    "servers": 1,
+    "reachable": 1,
+    "tools": 3,
+    "withOutputSchema": 3
+  },
+  "servers": [
+    {
+      "id": "deepwiki",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "status": "ok",
+      "httpStatus": 200,
+      "protocolVersion": "2025-06-18",
+      "toolCount": 3,
+      "withOutputSchema": 3,
+      "tools": {
+        "ask_wiki_question": {
+          "properties": {
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "read_wiki_contents": {
+          "properties": {
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        },
+        "read_wiki_structure": {
+          "properties": {
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "x-fastmcp-wrap-result": true
+        }
+      },
+      "reason": null
+    }
+  ]
+}
