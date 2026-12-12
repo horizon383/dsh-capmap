@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import { deepLeaves, objectFields, topType } from '../lib/schema.mjs'
 import { UNLABELED, labelOf, scopeForField, tagField } from '../lib/semantics.mjs'
+import { bridgeDeclarations, loadManifest } from '../lib/manifest.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
@@ -42,6 +43,25 @@ const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'))
 const entries = ledger.capabilities
 const producers = entries.filter((e) => e.kind === 'tool' && e.outputSchema)
 const consumers = entries.filter((e) => e.kind === 'tool' || e.kind === 'mcp')
+
+const { manifest, errors: manifestErrors } = loadManifest(ROOT)
+if (manifestErrors.length) {
+  console.error(`capmap.manifest.json is invalid:\n  ${manifestErrors.join('\n  ')}`)
+  process.exit(2)
+}
+
+/** Field names the capability declared for one side, as a Set. */
+function declared(entry, side) {
+  return new Set(entry?.semantics?.declared?.[side] ?? [])
+}
+
+/**
+ * True when both mapped fields come from a declaration, which is the highest
+ * available confidence and is recorded as `basis: "manifest"`.
+ */
+function manifestPair(producer, outputName, consumer, targetName) {
+  return declared(producer, 'output').has(outputName) && declared(consumer, 'input').has(targetName)
+}
 
 function compatible(fromSignature, toSignature) {
   const from = topType(fromSignature)
@@ -122,7 +142,7 @@ for (const producer of producers) {
         toScope: target.scope,
         fromArrayElement: out.element,
         tier: 'exact',
-        category: 'field+tag+scope',
+        category: manifestPair(producer, out.name, consumer, target.name) ? 'manifest' : 'field+tag+scope',
       })
     }
 
@@ -144,7 +164,7 @@ for (const producer of producers) {
           toScope: target.scope,
           fromArrayElement: out.element,
           tier: 'semantic',
-          category: 'tag+scope',
+          category: manifestPair(producer, out.name, consumer, target.name) ? 'manifest' : 'tag+scope',
         })
       }
     }
@@ -166,7 +186,7 @@ for (const producer of producers) {
           toScope: target.scope,
           fromArrayElement: false,
           tier: 'semantic',
-          category: 'root-tag',
+          category: manifestPair(producer, '$', consumer, target.name) ? 'manifest' : 'root-tag',
         })
       }
     }
@@ -288,7 +308,71 @@ function describe(producer, consumer, mappings) {
 
 edges.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.to < b.to ? -1 : a.to > b.to ? 1 : 0))
 
+// ---------------------------------------------------------------------------
+// Bridge projections: what a declared data bridge would connect, if it were a
+// node. They are kept out of `edges` on purpose - a bridge is not a capability
+// the ledger can call, so `chain` must not plan through it - but they are what
+// makes the declared intent machine-readable.
+// ---------------------------------------------------------------------------
+const MAX_PROJECTIONS_PER_BRIDGE = 50
+const bridgeDecls = bridgeDeclarations(manifest)
+const projections = []
+const bridgeSummary = []
+
+for (const bridge of bridgeDecls) {
+  const outgoing = []
+  const seen = new Set()
+  for (const consumer of consumers) {
+    const inputFields = objectFields(consumer.inputSchema).map((field) => ({
+      ...field,
+      label: labelOf(consumer.semantics?.input, field.name),
+    }))
+    for (const [emitField, emitLabel] of Object.entries(bridge.emits)) {
+      for (const target of inputFields) {
+        if (target.label.tag !== emitLabel.tag || target.label.scope !== emitLabel.scope) continue
+        if (emitLabel.type && topType(target.signature) !== emitLabel.type) continue
+        const key = `${consumer.id}|${target.name}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        outgoing.push({
+          from: bridge.id,
+          to: consumer.id,
+          confidence: emitField === target.name ? 'exact' : 'semantic',
+          basis: 'manifest',
+          mappings: [
+            {
+              fromField: emitField === '$' ? null : emitField,
+              toField: target.name,
+              fromType: emitLabel.type ?? 'unknown',
+              toType: target.signature,
+              fromTag: emitLabel.tag,
+              toTag: target.label.tag,
+              fromScope: emitLabel.scope,
+              toScope: target.label.scope,
+              fromArrayElement: false,
+            },
+          ],
+          why: `${bridge.name} declares ${emitLabel.tag}@${emitLabel.scope} -> ${consumer.name}.${target.name} (${target.label.tag}@${target.label.scope})`,
+        })
+      }
+    }
+  }
+  outgoing.sort((a, b) => (a.confidence === b.confidence ? a.to.localeCompare(b.to) : a.confidence === 'exact' ? -1 : 1))
+  const kept = outgoing.slice(0, MAX_PROJECTIONS_PER_BRIDGE)
+  projections.push(...kept)
+  bridgeSummary.push({
+    id: bridge.id,
+    name: bridge.name,
+    consumes: bridge.consumes,
+    emits: bridge.emits,
+    outEdges: outgoing.length,
+    kept: kept.length,
+  })
+}
+
 const sha = crypto.createHash('sha256').update(fs.readFileSync(LEDGER, 'utf8')).digest('hex')
+const projectionTiers = { exact: 0, semantic: 0 }
+for (const projection of projections) projectionTiers[projection.confidence] += 1
 const doc = {
   format: FORMAT,
   generatedBy: 'tools/edges.mjs',
@@ -300,6 +384,11 @@ const doc = {
     scopeUnknown: scopeUnknownEdges,
     producers: producers.length,
     consumers: consumers.length,
+    projections: {
+      bridges: bridgeSummary.length,
+      edges: projections.length,
+      byConfidence: projectionTiers,
+    },
   },
   notes: [
     'Edges are built only from schemas and controlled (tag, scope) labels; a missing schema never produces an edge.',
@@ -307,7 +396,13 @@ const doc = {
     'semantic = different field name + same JSON type + tag + scope; json/none/offset/cursor/count/name/id never qualify.',
     'type-only = only the types line up; a scope of unknown always downgrades the edge here and sets scopeUnknown:true.',
     'provides lists every target field this edge can fill, used by the required-field check.',
+    'basis "manifest" means both mapped fields come from capmap.manifest.json, which outranks the inference.',
   ],
+  projections: {
+    note: 'A declared data bridge is not a callable capability, so it stays out of `edges` and `chain`. These are the edges it would add: bridge output label -> consumer input field with the same tag and scope.',
+    bridges: bridgeSummary,
+    edges: projections,
+  },
   edges,
 }
 fs.writeFileSync(OUT, JSON.stringify(doc, null, 2) + '\n')

@@ -51,7 +51,8 @@ scopeUnknown edges: 83.
 
 | basis | edges |
 |---|---|
-| field+tag+scope | 13 |
+| field+tag+scope | 12 |
+| manifest | 1 |
 | name-only | 113 |
 | root-tag | 18 |
 | scope-different | 230 |
@@ -59,6 +60,16 @@ scopeUnknown edges: 83.
 | whole-string | 790 |
 
 **Clean connections** (distinct producer → consumer pairs joined by an exact or semantic edge): **81**. Type-only pairs: 1133.
+
+## Bridge projections
+
+Bridges declared in `capmap.manifest.json` are not callable capabilities, so they stay out of `edges` and `chain`. These are the edges their declared output labels would add: **8** across 3 bridge(s).
+
+| bridge | declared out-edges | exact | semantic |
+|---|---|---|---|
+| bridge:join-lines | 1 | 0 | 1 |
+| bridge:path-scope-map | 6 | 0 | 6 |
+| bridge:text-to-file-content | 1 | 0 | 1 |
 
 ## Bridge gaps
 

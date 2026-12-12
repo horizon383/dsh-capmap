@@ -3,7 +3,7 @@
   "generatedBy": "tools/edges.mjs",
   "from": {
     "ledger": "capabilities.json",
-    "sha256": "53509d0cdcc016a82b808b966648ff02b9a70f3aa73318f759ac772a5e25e8e2"
+    "sha256": "bbb53e557d98ef50612ac78f4ce59662d7ab7a3371731f76b3212985f4a06c64"
   },
   "stats": {
     "edges": 1214,
@@ -18,19 +18,256 @@
       "name-only": 113,
       "scope-different": 230,
       "tag+scope": 50,
-      "field+tag+scope": 13
+      "field+tag+scope": 12,
+      "manifest": 1
     },
     "scopeUnknown": 83,
     "producers": 61,
-    "consumers": 192
+    "consumers": 192,
+    "projections": {
+      "bridges": 3,
+      "edges": 8,
+      "byConfidence": {
+        "exact": 0,
+        "semantic": 8
+      }
+    }
   },
   "notes": [
     "Edges are built only from schemas and controlled (tag, scope) labels; a missing schema never produces an edge.",
     "exact = same field name + JSON type + tag + scope; name/id also require the same full field path.",
     "semantic = different field name + same JSON type + tag + scope; json/none/offset/cursor/count/name/id never qualify.",
     "type-only = only the types line up; a scope of unknown always downgrades the edge here and sets scopeUnknown:true.",
-    "provides lists every target field this edge can fill, used by the required-field check."
+    "provides lists every target field this edge can fill, used by the required-field check.",
+    "basis \"manifest\" means both mapped fields come from capmap.manifest.json, which outranks the inference."
   ],
+  "projections": {
+    "note": "A declared data bridge is not a callable capability, so it stays out of `edges` and `chain`. These are the edges it would add: bridge output label -> consumer input field with the same tag and scope.",
+    "bridges": [
+      {
+        "id": "bridge:join-lines",
+        "name": "join-lines",
+        "consumes": {
+          "lines": {
+            "tag": "json",
+            "scope": "local",
+            "type": "array"
+          }
+        },
+        "emits": {
+          "$": {
+            "tag": "content",
+            "scope": "local",
+            "type": "string"
+          }
+        },
+        "outEdges": 1,
+        "kept": 1
+      },
+      {
+        "id": "bridge:path-scope-map",
+        "name": "path-scope-map",
+        "consumes": {
+          "path": {
+            "tag": "path",
+            "scope": "local-file",
+            "type": "string"
+          }
+        },
+        "emits": {
+          "$": {
+            "tag": "path",
+            "scope": "repo-file",
+            "type": "string"
+          }
+        },
+        "outEdges": 6,
+        "kept": 6
+      },
+      {
+        "id": "bridge:text-to-file-content",
+        "name": "text-to-file-content",
+        "consumes": {
+          "text": {
+            "tag": "text",
+            "scope": "local",
+            "type": "string"
+          }
+        },
+        "emits": {
+          "$": {
+            "tag": "content",
+            "scope": "local",
+            "type": "string"
+          }
+        },
+        "outEdges": 1,
+        "kept": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "bridge:join-lines",
+        "to": "tool:write",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "content",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "content",
+            "toTag": "content",
+            "fromScope": "local",
+            "toScope": "local",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "join-lines declares content@local -> write.content (content@local)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.add_comment_to_pending_review",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "path",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> add_comment_to_pending_review.path (path@repo-file)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.create_or_update_file",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "path",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> create_or_update_file.path (path@repo-file)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.create_or_update_file",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "sha",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> create_or_update_file.sha (path@repo-file)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.delete_file",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "path",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> delete_file.path (path@repo-file)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.get_commit",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "detail",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> get_commit.detail (path@repo-file)"
+      },
+      {
+        "from": "bridge:path-scope-map",
+        "to": "mcp:github.list_commits",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "path",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "path",
+            "toTag": "path",
+            "fromScope": "repo-file",
+            "toScope": "repo-file",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "path-scope-map declares path@repo-file -> list_commits.path (path@repo-file)"
+      },
+      {
+        "from": "bridge:text-to-file-content",
+        "to": "tool:write",
+        "confidence": "semantic",
+        "basis": "manifest",
+        "mappings": [
+          {
+            "fromField": null,
+            "toField": "content",
+            "fromType": "string",
+            "toType": "string",
+            "fromTag": "content",
+            "toTag": "content",
+            "fromScope": "local",
+            "toScope": "local",
+            "fromArrayElement": false
+          }
+        ],
+        "why": "text-to-file-content declares content@local -> write.content (content@local)"
+      }
+    ]
+  },
   "edges": [
     {
       "from": "tool:answer_work",
@@ -29305,7 +29542,7 @@
       "from": "tool:web_search",
       "to": "tool:web_fetch",
       "confidence": "exact",
-      "basis": "field+tag+scope",
+      "basis": "manifest",
       "scopeUnknown": false,
       "provides": [
         "url"

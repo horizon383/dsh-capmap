@@ -257,7 +257,7 @@ Do not edit by hand: re-run the scanner instead. Queries: `tools/cap.mjs`.
 
 ## Semantic tags
 
-Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 856 input fields and 103 output fields tagged.
+Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 856 input fields and 104 output fields tagged.
 
 | tag | input fields | output fields |
 |---|---|---|
@@ -277,13 +277,13 @@ Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json
 | query | 36 | 1 |
 | text | 34 | 11 |
 | unlabeled | 178 | 37 |
-| url | 37 | 1 |
+| url | 37 | 2 |
 
 Scopes: local, repo, notion, memory, team, session, job, connector, external, unknown. Refinements: local-file, local-dir, repo-file, repo-dir.
 
 | scope | input fields | output fields |
 |---|---|---|
-| external | 40 | 19 |
+| external | 40 | 20 |
 | job | 6 | 5 |
 | local | 33 | 20 |
 | local-dir | 7 | 2 |

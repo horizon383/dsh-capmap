@@ -22,6 +22,7 @@ import { exportOutputSchemas } from '../lib/output-schemas.mjs'
 import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
 import { mcpOutputFor, probeSummary, splitMcpId } from '../lib/mcp-output.mjs'
+import { applyDeclaration, loadManifest } from '../lib/manifest.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
@@ -76,6 +77,17 @@ function readMcpSnapshot() {
   }
 }
 const mcpSnapshot = readMcpSnapshot()
+
+/**
+ * Optional: declared consumes/emits. A declaration wins over the inference for
+ * the fields it names and is validated against the same fixed vocabularies, so a
+ * typo fails the scan instead of quietly dropping an edge.
+ */
+const { manifest, errors: manifestErrors } = loadManifest(ROOT)
+if (manifestErrors.length) {
+  console.error(`capmap.manifest.json is invalid:\n  ${manifestErrors.join('\n  ')}`)
+  process.exit(2)
+}
 const scan = scanProfile({ profileDir, installDir })
 
 const capabilities = []
@@ -348,6 +360,7 @@ for (const entry of capabilities) {
     output: entry.outputSchema ? typeSignature(entry.outputSchema) : null,
   }
   attachSemantics(entry)
+  applyDeclaration(entry, manifest)
 }
 
 const toolEntriesWithSchema = capabilities.filter((e) => e.kind === 'tool' && e.outputSchema)
@@ -392,6 +405,7 @@ blindSpots.push(
 const doc = {
   format: FORMAT,
   generatedBy: 'tools/scan-capabilities.mjs',
+  manifest: manifest ? { file: 'capmap.manifest.json', declarations: manifest.capabilities.length } : null,
   harness: { version: scan.harness.version, package: scan.harness.name },
   profile: { name: scan.profile.name, bundles: scan.profile.bundles, dependencies: scan.profile.dependencies },
   inputs: [

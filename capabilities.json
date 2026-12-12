@@ -1,6 +1,10 @@
 {
   "format": "dsh-capabilities/1",
   "generatedBy": "tools/scan-capabilities.mjs",
+  "manifest": {
+    "file": "capmap.manifest.json",
+    "declarations": 7
+  },
   "harness": {
     "version": "0.2.2-rc.5",
     "package": "@deepseek-ai/dsh"
@@ -131,7 +135,7 @@
         "repo-dir"
       ],
       "inputFields": 856,
-      "outputFields": 103,
+      "outputFields": 104,
       "byTag": {
         "input": {
           "code": 14,
@@ -166,7 +170,7 @@
           "query": 1,
           "text": 11,
           "unlabeled": 37,
-          "url": 1
+          "url": 2
         }
       },
       "byScope": {
@@ -186,7 +190,7 @@
           "unknown": 59
         },
         "output": {
-          "external": 19,
+          "external": 20,
           "job": 5,
           "local": 20,
           "local-dir": 2,
@@ -23441,6 +23445,12 @@
             "tag": "count",
             "scope": "local"
           }
+        },
+        "declared": {
+          "input": [
+            "file_path"
+          ],
+          "output": []
         }
       }
     },
@@ -26207,6 +26217,12 @@
             "tag": "url",
             "scope": "external"
           }
+        },
+        "declared": {
+          "input": [
+            "url"
+          ],
+          "output": []
         }
       }
     },
@@ -26323,7 +26339,17 @@
           "truncated": {
             "tag": "none",
             "scope": "external"
+          },
+          "url": {
+            "tag": "url",
+            "scope": "external"
           }
+        },
+        "declared": {
+          "input": [],
+          "output": [
+            "url"
+          ]
         }
       }
     },
@@ -26537,6 +26563,13 @@
             "tag": "path",
             "scope": "local-file"
           }
+        },
+        "declared": {
+          "input": [
+            "file_path",
+            "content"
+          ],
+          "output": []
         }
       }
     }

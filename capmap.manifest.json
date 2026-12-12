@@ -1,0 +1,72 @@
+{
+  "format": "capmap-manifest/1",
+  "note": "Optional per-capability declaration of consumes/emits in the controlled (tag, scope) vocabulary. A declared label wins over the inference from field names; an edge whose two mapped fields are both declared is recorded with basis \"manifest\". Bridges are declared here because their intent is not visible in parameter names: join-lines and text-to-file-content produce file content, path-scope-map produces a repository-relative path.",
+  "capabilities": [
+    {
+      "id": "bridge:join-lines",
+      "kind": "bridge",
+      "description": "read.lines[] -> one text blob terminated the way a file is",
+      "consumes": {
+        "lines": { "tag": "json", "scope": "local", "type": "array" }
+      },
+      "emits": {
+        "$": { "tag": "content", "scope": "local", "type": "string" }
+      }
+    },
+    {
+      "id": "bridge:text-to-file-content",
+      "kind": "bridge",
+      "description": "any text -> exact file content bytes, with the line ending stated explicitly",
+      "consumes": {
+        "text": { "tag": "text", "scope": "local", "type": "string" }
+      },
+      "emits": {
+        "$": { "tag": "content", "scope": "local", "type": "string" }
+      }
+    },
+    {
+      "id": "bridge:path-scope-map",
+      "kind": "bridge",
+      "description": "an absolute local file path -> the same file's repository-relative path",
+      "consumes": {
+        "path": { "tag": "path", "scope": "local-file", "type": "string" }
+      },
+      "emits": {
+        "$": { "tag": "path", "scope": "repo-file", "type": "string" }
+      }
+    },
+    {
+      "id": "tool:read",
+      "kind": "tool",
+      "description": "The file path this tool opens is a local file path. Declared as a worked example of a tool-level declaration that agrees with the inference, so it changes no edge.",
+      "consumes": {
+        "file_path": { "tag": "path", "scope": "local-file" }
+      }
+    },
+    {
+      "id": "tool:write",
+      "kind": "tool",
+      "description": "Writes a local file: the path is a local file path and the payload is file content.",
+      "consumes": {
+        "file_path": { "tag": "path", "scope": "local-file" },
+        "content": { "tag": "content", "scope": "local" }
+      }
+    },
+    {
+      "id": "tool:web_search",
+      "kind": "tool",
+      "description": "Each result's url is an external URL. Declared together with web_fetch.url so the existing exact edge is recorded with basis \"manifest\" instead of inferred.",
+      "emits": {
+        "url": { "tag": "url", "scope": "external" }
+      }
+    },
+    {
+      "id": "tool:web_fetch",
+      "kind": "tool",
+      "description": "Fetches one external URL.",
+      "consumes": {
+        "url": { "tag": "url", "scope": "external" }
+      }
+    }
+  ]
+}

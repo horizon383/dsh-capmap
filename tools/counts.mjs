@@ -112,6 +112,28 @@ function collect() {
   )
   lines.push('')
 
+  const projections = graph.stats.projections
+  if (projections && projections.bridges) {
+    lines.push('## Bridge projections')
+    lines.push('')
+    lines.push(
+      'Bridges declared in `capmap.manifest.json` are not callable capabilities, so they stay out of `edges` and `chain`. ' +
+        `These are the edges their declared output labels would add: **${projections.edges}** across ${projections.bridges} bridge(s).`,
+    )
+    lines.push('')
+    const byBridge = new Map()
+    for (const edge of graph.projections?.edges ?? []) {
+      const row = byBridge.get(edge.from) ?? { exact: 0, semantic: 0 }
+      row[edge.confidence] = (row[edge.confidence] ?? 0) + 1
+      byBridge.set(edge.from, row)
+    }
+    lines.push(...table(
+      ['bridge', 'declared out-edges', 'exact', 'semantic'],
+      [...byBridge.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, row]) => [id, row.exact + row.semantic, row.exact, row.semantic]),
+    ))
+    lines.push('')
+  }
+
   if (gaps) {
     lines.push('## Bridge gaps')
     lines.push('')

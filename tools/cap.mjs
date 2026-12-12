@@ -335,6 +335,25 @@ if (command === 'chain') {
     }
     console.log(`no safe path ${from} -> ${to} within 4 hops.`)
     for (const reason of reasons) console.log(`  ${reason}`)
+
+    // A declared data bridge is not a graph node, so it cannot be planned through;
+    // naming it is still the most useful next step for the caller.
+    const startLabels = new Set(
+      Object.values(byId.get(from)?.semantics?.output ?? {}).map((label) => `${label.tag}@${label.scope}`),
+    )
+    const bridgeOf = new Map(search.bridges.map((bridge) => [bridge.id, bridge]))
+    const closers = search.projections
+      .filter((projection) => projection.to === to)
+      .filter((projection) => {
+        const declaredConsumes = Object.values(bridgeOf.get(projection.from)?.consumes ?? {})
+        return declaredConsumes.some((label) => startLabels.has(`${label.tag}@${label.scope}`))
+      })
+      .map((projection) => projection.from)
+    if (closers.length) {
+      console.log('')
+      console.log(`a declared data bridge could fill this in one hop: ${[...new Set(closers)].join(', ')}`)
+      console.log('  see capmap.manifest.json and docs/BRIDGE-GAPS.md; bridges run from a chain spec, not from chain')
+    }
     process.exit(1)
   }
 
