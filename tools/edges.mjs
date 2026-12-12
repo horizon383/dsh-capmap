@@ -23,11 +23,12 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import { deepLeaves, objectFields, topType } from '../lib/schema.mjs'
 import { UNLABELED, labelOf, scopeForField, tagField } from '../lib/semantics.mjs'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const LEDGER = path.join(ROOT, 'capabilities.json')
 const OUT = path.join(ROOT, 'edges.json')

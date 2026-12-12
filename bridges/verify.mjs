@@ -10,11 +10,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { joinLines, readLinesFromText } from './join-lines.mjs'
 import { toFileContent } from './text-to-file-content.mjs'
 import { PathScopeError, toRepoPath } from './path-scope-map.mjs'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const checks = []
 

@@ -14,6 +14,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import { classifyTool, toolLayer, toolPackage } from '../lib/classify.mjs'
 import { scanProfile } from '../lib/profile-scan.mjs'
@@ -21,7 +22,7 @@ import { exportOutputSchemas } from '../lib/output-schemas.mjs'
 import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const RAW = path.join(ROOT, 'raw')
 const OUT_JSON = path.join(ROOT, 'capabilities.json')

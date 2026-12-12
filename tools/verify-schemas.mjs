@@ -11,8 +11,9 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ledger = JSON.parse(fs.readFileSync(path.join(path.dirname(HERE), 'capabilities.json'), 'utf8'))
 
 const ALLOWED_EXTRA = new Set(['sandbox_permissions', 'justification'])

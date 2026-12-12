@@ -17,8 +17,9 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const HERE = path.dirname(fileURLToPath(import.meta.url))
 const LEDGER = path.join(path.dirname(HERE), 'capabilities.json')
 const EDGES = path.join(path.dirname(HERE), 'edges.json')
 
@@ -119,6 +120,7 @@ function display(id) {
 
 function printEdges(rows, direction, title) {
   const exact = rows.filter((r) => r.confidence === 'exact')
+  const semantic = rows.filter((r) => r.confidence === 'semantic')
   const loose = rows.filter((r) => r.confidence === 'type-only')
   console.log(title)
   console.log('')
@@ -138,6 +140,22 @@ function printEdges(rows, direction, title) {
   console.log(`exact (${exact.length})`)
   show(exact.slice(0, showAll ? exact.length : 15))
   if (!showAll && exact.length > 15) console.log(`  ... ${exact.length - 15} more (use --all)`)
+
+  if (semantic.length) {
+    console.log('')
+    const byBasis = {}
+    for (const edge of semantic) byBasis[edge.basis] = (byBasis[edge.basis] ?? 0) + 1
+    console.log(
+      `semantic (${semantic.length}): ${Object.entries(byBasis)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(', ')} — same tag and scope, different field name`,
+    )
+    show(semantic.slice(0, showAll ? semantic.length : 10))
+    if (!showAll && semantic.length > 10) console.log(`  ... ${semantic.length - 10} more (use --all)`)
+  } else {
+    console.log('')
+    console.log('semantic (0)')
+  }
 
   if (loose.length) {
     console.log('')
@@ -201,8 +219,8 @@ if (!command || command === 'help' || command === '--help') {
       '  node tools/cap.mjs chain <from> <to>',
       '',
       'add --json for machine-readable output, --all to list every edge',
-      'chain: safe mode by default (exact + semantic, no destructive target, required fields filled);',
-      '       --loose adds type-only edges, --allow-destructive allows destructive targets,',
+      'chain: safe mode by default (exact + semantic, no destructive/irreversible target, required fields filled);',
+      '       --loose adds type-only edges, --allow-destructive allows destructive or irreversible targets,',
       '       --allow-incomplete allows hops that leave required fields unfilled',
     ].join('\n'),
   )
@@ -338,7 +356,7 @@ if (command === 'chain') {
       reasons.push('a path exists only if type-only edges are allowed; rerun with --loose')
     }
     if (!allowDestructive && findPath(graph.edges, from, to, { ...base, allowDestructive: true })) {
-      reasons.push('a path exists only through a destructive tool; rerun with --allow-destructive to see it')
+      reasons.push('a path exists only through a destructive or irreversible tool; rerun with --allow-destructive to see it')
     }
     if (!allowIncomplete && findPath(graph.edges, from, to, { ...base, allowIncomplete: true })) {
       reasons.push('a path exists only by leaving required fields unfilled; rerun with --allow-incomplete to see it')
@@ -366,8 +384,9 @@ if (command === 'chain') {
     if (effect === 'spend') spend.add(edge.to)
     const mapping = edge.mappings[0]
     const left = mapping.fromField ?? 'whole output'
+    const irreversible = target?.irreversible === true ? '  irreversible=yes' : ''
     console.log(
-      `  ${index + 1}. ${step.node} -> ${edge.to}  [${edge.confidence}]  sideEffects=${effect}  ` +
+      `  ${index + 1}. ${step.node} -> ${edge.to}  [${edge.confidence}]  sideEffects=${effect}${irreversible}  ` +
         `${left} (${mapping.fromTag}@${mapping.fromScope}) -> ${mapping.toField} (${mapping.toTag}@${mapping.toScope})`,
     )
     const coverage = requiredCoverage(edge)
@@ -398,7 +417,7 @@ process.exit(2)
 
 /**
  * Breadth-first search over the directed graph, at most 4 hops, never repeating
- * a node. Safe mode prunes every destructive target and refuses type-only edges.
+ * a node. Safe mode prunes every destructive or irreversible target and refuses type-only edges.
  *
  * @param {Array<any>} edges
  * @param {string} from
@@ -428,7 +447,7 @@ function findPath(edges, from, to, options = {}) {
       for (const edge of outgoing.get(current.node) ?? []) {
         if (visited.has(edge.to)) continue
         const target = byId.get(edge.to)
-        if (!allowDestructive && target?.sideEffects === 'destructive') continue
+        if (!allowDestructive && (target?.sideEffects === 'destructive' || target?.irreversible === true)) continue
         if (!allowIncomplete && requiredCoverage(edge).status === 'incomplete') continue
         const stepPath = [...current.path, { node: current.node, edge }]
         if (edge.to === to) return stepPath
