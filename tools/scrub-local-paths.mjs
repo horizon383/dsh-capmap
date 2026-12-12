@@ -2,7 +2,7 @@
 /**
  * Replace machine-local absolute paths in capabilities.json with placeholders.
  *
- * Any drive-letter absolute path (`C:\...`, `E:/...`) becomes
+ * Any drive-letter absolute path (`Z:\example\file`, `Z:/example/file`) becomes
  * `<LOCAL_CHECKOUT>/<basename>`: the last path segment only, so no parent
  * directory name can leak. The script is generic — it knows no concrete path.
  *

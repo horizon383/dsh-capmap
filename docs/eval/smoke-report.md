@@ -11,10 +11,12 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 
 | metric | value | definition |
 |---|---|---|
-| path reachability, safe mode | 30% (3/10) | a path exists with no waiver: exact/semantic edges, filled required fields, no destructive target |
-| path reachability, any waiver | 70% (7/10) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |
-| path correctness | 57% (4/7 reachable) | the reviewer judged the hops actually usable for the stated goal |
-| required-field completion | 29% (2/7 hops) | hops whose target required fields are all filled or defaulted |
+| reachability, single-step | 2/2 | the capability exists with an input schema; there is no hop to judge |
+| reachability, multi-hop, safe | 13% (1/8) | a path exists with no waiver: exact/semantic edges, filled required fields, no destructive or irreversible target |
+| reachability, multi-hop, any waiver | 63% (5/8) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |
+| path correctness, multi-hop | 40% (2/5 reachable) | the reviewer judged the hops actually usable for the goal; single-step tasks have no hops and are excluded |
+| required-field completion, safe routes | 100% (1/1 hops) | hops whose target required fields are filled or defaulted, on routes that needed no waiver |
+| required-field completion, waived routes | 17% (1/6 hops) | the same, on routes that only exist with a gate open; kept separate so it cannot flatter the safe number |
 | unreachable agreement | 3/3 | "no path" tasks the reviewer agrees are genuinely not composable with today's edges |
 
 ## Tasks

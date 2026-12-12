@@ -1,4 +1,4 @@
-# Publishing checklist
+﻿# Publishing checklist
 
 This directory is a git repository with `origin` configured; the commit history
 is already split by theme. Never commit a credential. The commands below cover
@@ -7,25 +7,28 @@ re-creating the history from scratch and publishing future changes.
 ## 0. If you ever need to recreate the local history
 
 The repository already has this history; the recipe is kept for recovery only.
+Add whole directories rather than file lists, so a new file cannot be forgotten:
 
 ```bash
 git init -b main
 git config user.name "dsh-capability-map authors"
 git config user.email "noreply@example.com"
 
-git add README.md LICENSE .gitignore package.json test .github
+git add README.md LICENSE PUBLISH.md .gitignore .gitattributes package.json test .github
 git commit -m "chore: repository skeleton, license, offline CI"
 
-git add capabilities.json capabilities.md edges.json lib docs/REPORT*.md docs/BRIDGE-GAPS.md \
-        tools/cap.mjs tools/scan-capabilities.mjs tools/edges.mjs tools/verify-schemas.mjs
-git commit -m "feat: capability ledger, composition graph and query tooling"
+git add capabilities.json capabilities.md edges.json capmap.manifest.json lib tools docs
+git commit -m "feat: capability ledger, composition graph, manifest and query tooling"
 
 git add bridges
-git commit -m "feat: semantic gap analysis and three validated data bridges"
+git commit -m "feat: semantic gap analysis, three validated data bridges and scanners"
 
-git add chains recipes tools/run-spec.mjs tools/render-recipe.mjs docs/SPEC.md
+git add chains recipes
 git commit -m "feat: chain specs, offline runner and recipe renderer"
 ```
+
+`git add -A` after each thematic edit is also fine; the rule is one commit per
+theme, never a single squashed commit.
 
 ## What the user must provide
 
@@ -39,7 +42,7 @@ git commit -m "feat: chain specs, offline runner and recipe renderer"
   - a token with `repo` scope for the API path (pass it through the environment,
     never commit it and never paste it into a chat).
 
-## Create the repository — pick one path
+## Create the repository —pick one path
 
 ### A. Web
 
@@ -86,7 +89,7 @@ git push origin v0.1.0
 ```
 
 Optionally create a GitHub Release from the tag and paste the highlights from
-`docs/REPORT6.md`.
+`docs/history/REPORT6.md`.
 
 ## Verify after the first publish
 
@@ -95,9 +98,14 @@ Optionally create a GitHub Release from the tag and paste the highlights from
 2. **Local test is green.** `npm test` in a fresh clone (Node 24 only).
 3. **Sanitation survived.** In the clone:
    - `git grep -niE 'admin[a-z]*'` → no matches;
-   - `git grep -nE 'link[a-z]*:'` → no install-spec matches;
    - `node tools/scrub-local-paths.mjs --check` → "capabilities.json has no
      drive-letter absolute paths";
+   - `git grep -nE '(^|[^A-Za-z0-9])[A-Za-z]:[\\/]'` → only the generic examples
+     (`C:/work/...`, `Z:\example\...`) that the test allowlist lists, never a
+     real directory;
+   - `git grep -nE 'link:[A-Za-z]:'` → no install spec pointing at a local
+     directory (`link:<LOCAL_CHECKOUT>/...` placeholders are expected and carry no
+     machine information);
    - `git grep -n "@deepseek-ai"` only matches package names, never a
      `node_modules/...` path;
    - no `raw/` directory is present.

@@ -30,13 +30,20 @@ the smoke measures the graph, not the keyword matcher.
 
 ### 1. Path reachability
 
-Two numbers, because the gates are part of the answer:
+Two numbers, because the gates are part of the answer, and both are reported per
+task shape:
 
 - **safe mode**: `cap.mjs chain` finds a route with no waiver — exact or semantic
   edges only, every hop's required fields filled or defaulted, no destructive or
   irreversible target.
 - **any waiver**: a route exists once `--loose`, `--allow-incomplete` and
   `--allow-destructive` are allowed.
+
+Single-step tasks are counted separately and never enter the multi-hop rates: they
+are reachable by definition and have no hop to fill, so mixing them into the same
+denominator moves a percentage without saying anything about composition. This is
+why the report shows single-step reachability on its own line, multi-hop
+reachability in safe and waived form, and correctness over multi-hop tasks only.
 
 A single-step task counts as reachable when the capability exists with an input
 schema. Reporting only the safe number hides capability the graph has; reporting

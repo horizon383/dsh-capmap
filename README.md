@@ -19,8 +19,8 @@ chain specs, an offline runner, and recipe renderers. It was built against DSH
    `chain read write`.
 3. **What is missing?** `bridges/gaps.json` (from `bridges/gap-analysis.mjs`)
    ranks the transformations that would close almost-connected pairs;
-   `docs/BRIDGE-GAPS.md` explains them. `docs/REPORT5.md` and
-   `docs/REPORT6.md` carry the measurements.
+   `docs/BRIDGE-GAPS.md` explains them. Numbers: `docs/COUNTS.md`. The
+   round-by-round write-ups are kept unedited in `docs/history/`.
 
 ## 30-second start
 
