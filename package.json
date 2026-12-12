@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node test/run.mjs",
-    "scan": "node tools/scan-capabilities.mjs",
+    "scan": "node tools/run-scan.mjs",
+    "scan:plain": "node tools/run-scan.mjs --plain",
     "verify": "node bridges/verify.mjs",
     "counts": "node tools/counts.mjs",
     "eval": "node tools/eval-smoke.mjs",

@@ -4,7 +4,48 @@
   "contentHash": "1860290bde945ab9b847a254e705f786aba87734eb824abc7353a9ef37e36363",
   "manifest": {
     "file": "capmap.manifest.json",
-    "declarations": 7
+    "declarations": 7,
+    "applied": [
+      {
+        "id": "tool:read",
+        "input": [
+          "file_path"
+        ],
+        "output": [],
+        "ignored": []
+      },
+      {
+        "id": "tool:write",
+        "input": [
+          "file_path",
+          "content"
+        ],
+        "output": [],
+        "ignored": []
+      },
+      {
+        "id": "tool:web_search",
+        "input": [],
+        "output": [
+          "url"
+        ],
+        "ignored": []
+      },
+      {
+        "id": "tool:web_fetch",
+        "input": [
+          "url"
+        ],
+        "output": [],
+        "ignored": []
+      }
+    ],
+    "ignored": [],
+    "bridges": [
+      "bridge:join-lines",
+      "bridge:text-to-file-content",
+      "bridge:path-scope-map"
+    ]
   },
   "harness": {
     "version": "0.2.2-rc.5",

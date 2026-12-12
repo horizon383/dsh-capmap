@@ -22,7 +22,7 @@ import { exportOutputSchemas } from '../lib/output-schemas.mjs'
 import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
 import { mcpOutputFor, probeSummary, splitMcpId } from '../lib/mcp-output.mjs'
-import { applyDeclaration, loadManifest } from '../lib/manifest.mjs'
+import { applyDeclaration, loadManifest, planDeclarations, validateManifest } from '../lib/manifest.mjs'
 import { contentHashOf, sortById } from '../lib/ledger-hash.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -90,6 +90,19 @@ if (manifestErrors.length) {
   process.exit(2)
 }
 const scan = scanProfile({ profileDir, installDir })
+
+// A degraded read (wrong runtime, wrong --install, asar not readable) produces a
+// smaller ledger with a null harness version, and would silently overwrite a good
+// file. Refuse instead: the only safe outcome of an unreadable install is failure.
+if (!scan.harness.readable || !scan.harness.version) {
+  console.error(
+    `cannot read the DSH installation at ${installDir}: no package name/version.\n` +
+      'A plain node cannot read an app.asar install; run `npm run scan`, which picks the\n' +
+      'asar-aware runtime from DSH_NODE_EXECUTABLE, or pass --install <dir> explicitly.\n' +
+      'Nothing was written.',
+  )
+  process.exit(2)
+}
 
 const capabilities = []
 const blindSpots = []
@@ -364,6 +377,25 @@ for (const entry of capabilities) {
   applyDeclaration(entry, manifest)
 }
 
+// A declaration naming an id or field the ledger does not have is a typo that
+// would otherwise be silently ignored. Validate against the finished entries, and
+// report per declaration what was applied.
+if (manifest) {
+  const declarationErrors = validateManifest(manifest, { capabilities })
+  if (declarationErrors.length) {
+    console.error(`capmap.manifest.json does not match the ledger:\n  ${declarationErrors.join('\n  ')}`)
+    process.exit(2)
+  }
+}
+const declarations = manifest ? planDeclarations(manifest, { capabilities }) : null
+if (declarations) {
+  console.log(
+    `manifest: ${declarations.applied.length} declaration(s) applied, ${declarations.ignored.length} ignored, ` +
+      `${declarations.bridges.length} bridge(s)`,
+  )
+  for (const entry of declarations.ignored) console.log(`  ignored ${entry.id}: ${entry.reason}`)
+}
+
 const toolEntriesWithSchema = capabilities.filter((e) => e.kind === 'tool' && e.outputSchema)
 const toolEntriesWithout = capabilities.filter((e) => e.kind === 'tool' && !e.outputSchema)
 const mcpToolEntries = capabilities.filter((e) => e.kind === 'mcp' && splitMcpId(e.id).tool !== null)
@@ -415,7 +447,15 @@ const doc = {
   format: FORMAT,
   generatedBy: 'tools/scan-capabilities.mjs',
   contentHash,
-  manifest: manifest ? { file: 'capmap.manifest.json', declarations: manifest.capabilities.length } : null,
+  manifest: manifest
+    ? {
+        file: 'capmap.manifest.json',
+        declarations: manifest.capabilities.length,
+        applied: declarations.applied,
+        ignored: declarations.ignored,
+        bridges: declarations.bridges,
+      }
+    : null,
   harness: { version: scan.harness.version, package: scan.harness.name },
   profile: { name: scan.profile.name, bundles: scan.profile.bundles, dependencies: scan.profile.dependencies },
   inputs: [
