@@ -30,13 +30,20 @@ function renderWith(effect) {
 }
 
 test('fails closed on a sideEffects value the risk table does not know', () => {
-  for (const effect of ['destructve', 'remote-write']) {
+  // `constructor` and `__proto__` reach the risk table through its prototype
+  // chain, so a plain `in` check let them through; keep them in this list.
+  for (const effect of ['destructve', 'remote-write', 'constructor', '__proto__']) {
     const run = renderWith(effect)
     try {
       assert.equal(
         run.result.status,
         2,
         `sideEffects=${effect} must be refused, not silently ranked low\n${detail(run.result)}`,
+      )
+      assert.match(
+        run.result.stderr,
+        /unregistered sideEffects/,
+        `the refusal must say why\n${detail(run.result)}`,
       )
       assert.equal(
         fs.existsSync(run.outFile),

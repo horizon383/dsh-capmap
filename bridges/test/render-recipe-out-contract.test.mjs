@@ -23,6 +23,11 @@ test('refuses --out outside the repository and creates no file', () => {
       const result = runCli(repo, [RENDER, SPEC, '--out', target])
       const resolved = path.resolve(repo, target)
       assert.equal(result.status, 2, `--out ${target} must be refused\n${detail(result)}`)
+      assert.match(
+        result.stderr,
+        /refusing to write outside the repository/,
+        `the refusal must say why\n${detail(result)}`,
+      )
       assert.equal(
         fs.existsSync(resolved),
         false,
