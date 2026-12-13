@@ -87,6 +87,9 @@ for (const [tool, expected] of Object.entries(EXPECTED)) {
   }
   for (const name of required) {
     if (!(name in expected.properties)) diffs.push(`unexpected required ${name}`)
+    if (!expected.required.includes(name)) {
+      diffs.push(`required lists ${name}, but the shipped source marks it optional`)
+    }
   }
 
   const extras = Object.keys(properties).filter((n) => ALLOWED_EXTRA.has(n))
