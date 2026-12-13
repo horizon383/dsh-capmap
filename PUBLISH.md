@@ -11,7 +11,7 @@ Add whole directories rather than file lists, so a new file cannot be forgotten:
 
 ```bash
 git init -b main
-git config user.name "dsh-capability-map authors"
+git config user.name "dsh-capmap authors"
 git config user.email "noreply@example.com"
 
 git add README.md LICENSE PUBLISH.md .gitignore .gitattributes package.json test .github
@@ -34,7 +34,7 @@ theme, never a single squashed commit.
 
 - A GitHub account with permission to create a repository (personal or an
   organization).
-- The repository name (`dsh-capability-map` by default) and visibility
+- The repository name (`dsh-capmap` by default) and visibility
   (public or private).
 - Authentication, one of:
   - browser login for the web path;
@@ -47,14 +47,14 @@ theme, never a single squashed commit.
 ### A. Web
 
 1. Open <https://github.com/new>.
-2. Name it `dsh-capability-map`, choose visibility, do **not** initialize with a
+2. Name it `dsh-capmap`, choose visibility, do **not** initialize with a
    README, .gitignore or license (this repo already has them).
 3. Copy the SSH or HTTPS URL shown.
 
 ### B. GitHub CLI
 
 ```bash
-gh repo create <owner>/dsh-capability-map --private --source . --remote origin --push
+gh repo create <owner>/dsh-capmap --private --source . --remote origin --push
 ```
 
 (`--public` for a public repository.) This creates the remote and pushes the
@@ -66,7 +66,7 @@ current branch in one step.
 curl -sS -X POST https://api.github.com/user/repos \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github+json" \
-  -d '{"name":"dsh-capability-map","private":true,"description":"Capability ledger and composition map for a DeepSeek Harness host"}'
+  -d '{"name":"dsh-capmap","private":true,"description":"Capability ledger and composition map for a DeepSeek Harness host"}'
 ```
 
 Then add the remote and push as in the next section.
@@ -74,7 +74,7 @@ Then add the remote and push as in the next section.
 ## Push
 
 ```bash
-git remote add origin git@github.com:<owner>/dsh-capability-map.git
+git remote add origin git@github.com:<owner>/dsh-capmap.git
 git branch -M main
 git push -u origin main
 ```
@@ -84,7 +84,7 @@ The four commits above are the intended history; do not squash them.
 ## Tag the first release
 
 ```bash
-git tag -a v0.1.0 -m "dsh-capability-map v0.1.0"
+git tag -a v0.1.0 -m "dsh-capmap v0.1.0"
 git push origin v0.1.0
 ```
 

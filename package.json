@@ -1,5 +1,5 @@
 {
-  "name": "dsh-capability-map",
+  "name": "dsh-capmap",
   "version": "0.1.0",
   "private": true,
   "description": "Queryable capability ledger, composition graph, data bridges and offline chain runner for a DeepSeek Harness host.",
