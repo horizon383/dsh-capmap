@@ -1,5 +1,7 @@
 # dsh-capability-map
 
+[![CI](https://github.com/horizon383/dsh-capmap/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/horizon383/dsh-capmap/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/horizon383/dsh-capmap/blob/main/LICENSE)
+
 **A queryable, regenerable map of what a DeepSeek Harness host can do — what it can chain, and what it still lacks.**
 
 This is not a plugin. It is a data + tooling repository: a capability ledger
