@@ -59,7 +59,14 @@ function render(spec, ledger) {
 
   const toolNodes = (spec.nodes ?? []).filter((node) => node.kind === 'tool' || node.kind === 'mcp')
   const effects = toolNodes.map((node) => ({ node, effect: sideEffectsOf(byId.get(node.tool)) }))
-  const worst = effects.reduce((rank, item) => Math.max(rank, RISK[item.effect] ?? 1), 0)
+  const unregistered = effects.filter(({ effect }) => !(effect in RISK))
+  if (unregistered.length) {
+    const list = [...new Set(unregistered.map(({ node, effect }) => `${node.tool} (sideEffects=${effect})`))]
+    throw new Error(
+      `unregistered sideEffects ${list.join(', ')}; register the value in the risk table of tools/render-recipe.mjs, or fix capabilities.json`,
+    )
+  }
+  const worst = effects.reduce((rank, item) => Math.max(rank, RISK[item.effect]), 0)
 
   const lines = []
   lines.push(`# ${spec.title ?? spec.name}`)
@@ -202,16 +209,33 @@ function render(spec, ledger) {
   return lines.join('\n')
 }
 
+const USAGE = 'usage: node tools/render-recipe.mjs <spec.json> [--out file.md]'
 const { specPath, options } = parseArgs(process.argv)
 if (!specPath) {
-  console.error('usage: node tools/render-recipe.mjs <spec.json> [--out file.md]')
+  console.error(USAGE)
+  process.exit(2)
+}
+if ('out' in options && !options.out) {
+  console.error(USAGE)
   process.exit(2)
 }
 const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'))
 const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'))
-const markdown = render(spec, ledger)
-if (options.out) {
-  fs.writeFileSync(path.resolve(options.out), Buffer.from(markdown, 'utf8'))
+let markdown
+try {
+  markdown = render(spec, ledger)
+} catch (error) {
+  console.error(`refusing to render: ${error.message}`)
+  process.exit(2)
+}
+if ('out' in options) {
+  const target = path.resolve(ROOT, options.out)
+  const relative = path.relative(ROOT, target)
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+    console.error(`refusing to write outside the repository: ${options.out}`)
+    process.exit(2)
+  }
+  fs.writeFileSync(target, Buffer.from(markdown, 'utf8'))
   process.stdout.write(`wrote ${options.out}\n`)
 } else {
   process.stdout.write(markdown)
