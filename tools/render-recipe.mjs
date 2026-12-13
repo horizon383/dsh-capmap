@@ -59,7 +59,7 @@ function render(spec, ledger) {
 
   const toolNodes = (spec.nodes ?? []).filter((node) => node.kind === 'tool' || node.kind === 'mcp')
   const effects = toolNodes.map((node) => ({ node, effect: sideEffectsOf(byId.get(node.tool)) }))
-  const unregistered = effects.filter(({ effect }) => !(effect in RISK))
+  const unregistered = effects.filter(({ effect }) => !Object.hasOwn(RISK, effect))
   if (unregistered.length) {
     const list = [...new Set(unregistered.map(({ node, effect }) => `${node.tool} (sideEffects=${effect})`))]
     throw new Error(
