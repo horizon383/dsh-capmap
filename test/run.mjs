@@ -26,11 +26,20 @@ function run(args) {
 }
 
 const testDir = path.join(root, 'bridges', 'test')
-const tests = fs
-  .readdirSync(testDir)
-  .filter((name) => name.endsWith('.test.mjs'))
+const toolsTestDir = path.join(root, 'test')
+
+function collectTests(dir) {
+  if (!fs.existsSync(dir)) return []
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) return collectTests(full)
+    return entry.name.endsWith('.test.mjs') ? [full] : []
+  })
+}
+
+const tests = [...collectTests(testDir), ...collectTests(toolsTestDir)]
+  .map((file) => path.relative(root, file))
   .sort()
-  .map((name) => path.join('bridges', 'test', name))
 
 if (tests.length === 0) {
   console.error('no bridge tests found')
