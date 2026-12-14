@@ -32,9 +32,20 @@ function withTamperedEdges(mutate) {
 test('the committed graph passes the rebuild guard', () => {
   const result = run()
   assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /rebuild-check: identical/)
+  assert.match(result.stdout, /rebuild-check: identical in a clean room/)
   // The guard must state what it does not prove; silence here would invite over-trust.
-  assert.match(result.stdout, /does not prove the edge rules are right/)
+  assert.match(result.stdout, /not that the edge rules are right/)
+})
+
+test('a drift outside the edge list names the section that moved', () => {
+  const result = withTamperedEdges((doc) => {
+    // Projections come from the manifest, not the ledger: an edge-only diff
+    // message would mislead here, so the report has to name the section.
+    doc.projections.edges = doc.projections.edges.slice(0, -1)
+  })
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /differing section\(s\): projections/)
+  assert.match(result.stderr, /edge list is unchanged/)
 })
 
 test('a dropped edge is caught', () => {
@@ -43,7 +54,7 @@ test('a dropped edge is caught', () => {
     doc.stats.edges = doc.edges.length
   })
   assert.equal(result.status, 2)
-  assert.match(result.stderr, /does not match a fresh build/)
+  assert.match(result.stderr, /does not match a clean-room rebuild/)
   assert.match(result.stderr, /missing from the file/)
 })
 
