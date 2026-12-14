@@ -118,6 +118,13 @@ which is what a hand-edited file looks like.
   (auth, unreachable, protocol). Each null MCP entry carries that reason, so an
   unread schema is never presented as a missing one. See
   [docs/MCP-OUTPUT.md](docs/MCP-OUTPUT.md).
+- **A rescan needs a matching snapshot.** The tool list comes from `raw/tools.json`,
+  not from the running process. When the snapshot's `harnessVersion` differs from
+  the target install, `tools/scan-capabilities.mjs` exits 2 instead of writing a
+  ledger that mixes two releases; `--allow-stale-snapshot` overrides it, and the
+  ledger then records which snapshot it was built from (`snapshot.harnessVersion`,
+  `snapshot.stale`). A snapshot name the install no longer registers is recorded in
+  `snapshot.removed` and left out of the ledger.
 - **`type-only` edges are the majority.** They are honest but weak; `chain` does
   not use them unless `--loose`. Exact figures: [docs/COUNTS.md](docs/COUNTS.md).
 - **The executor cannot call DSH tools.** DSH tools are agent-only. The offline

@@ -5,7 +5,7 @@ Do not edit by hand: re-run the scanner instead. Queries: `tools/cap.mjs`.
 
 Counts are published in one place, `docs/COUNTS.md`; this file lists the entries themselves.
 
-## Tools (DSH / DS Bot) (70)
+## Tools (DSH / DS Bot) (67)
 
 | id | side effect | writes | availability | package | scope | params | out |
 |---|---|---|---|---|---|---|---|
@@ -20,13 +20,11 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 | tool:cancel_work | local-write | local | available | ds-bot | team | 2 | string |
 | tool:context_aging_recall | read | none | available | dsh-context-aging | session | 1 | string |
 | tool:context_aging_report | read | none | available | dsh-context-aging | session | 0 | string |
-| tool:cordis_inspect_list | read | none | available | @deepseek-ai/dsh-tool-cordis | session | 0 | — |
-| tool:cordis_inspect_query | read | none | available | @deepseek-ai/dsh-tool-cordis | session | 4 | — |
 | tool:delegate_work | spend | local | available | ds-bot | team | 6 | string |
 | tool:delete_capability | destructive | remote | available | ds-bot | team | 1 | string |
 | tool:detach_capability | local-write | local | available | ds-bot | team | 2 | — |
 | tool:edit | local-write | local | available | @deepseek-ai/dsh-tool-fs | local | 6 | object{after:string,before:string,path:string} |
-| tool:exit_plan_mode | local-write | local | available | @deepseek-ai/dsh-plan-mode | session | 1 | — |
+| tool:exit_plan_mode | local-write | local | available | @deepseek-ai/dsh-plan-mode | session | 1 | object{approved:boolean} |
 | tool:glob | read | none | available | @deepseek-ai/dsh-tool-fs-search | local | 2 | object{incomplete:string,paths:string[],root:string} |
 | tool:grep | read | none | available | @deepseek-ai/dsh-tool-fs-search | local | 3 | object{incomplete:string,matches:array<object{line:string,lineNumber:number,path:string}>} |
 | tool:job_kill | local-write | local | available | @deepseek-ai/dsh-tool-jobs | job | 2 | object{job:object{detail:string,finishedAt:number,id:string,kind:string,label:string,startedAt:number,status:string},outcome:string} |
@@ -71,13 +69,12 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 | tool:terminal_read | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 3 | object{lineBegin:number,lineEnd:number,text:string,totalLines:number,truncated:boolean} |
 | tool:terminal_send | unknown | local | available | @deepseek-ai/dsh-terminal-panel | session | 4 | — |
 | tool:terminal_signal | local-write | local | available | @deepseek-ai/dsh-terminal-panel | session | 2 | object{delivered:boolean,targetPgid:number} |
-| tool:todo_write | local-write | local | available | @deepseek-ai/dsh-tool-todo | session | 1 | — |
+| tool:todo_write | local-write | local | available | @deepseek-ai/dsh-tool-todo | session | 1 | object{counts:object{completed:number,inProgress:number,pending:number},todos:array<object{content:string,status:string}>} |
 | tool:update_bot | local-write | local | available | ds-bot | team | 11 | string |
 | tool:user_terminal_list | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 0 | array<object{cwd:string,id:string,running:string,title:string}> |
 | tool:user_terminal_read | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 2 | object{lineBegin:number,lineEnd:number,text:string,totalLines:number,truncated:boolean} |
 | tool:web_fetch | network | remote | available | @deepseek-ai/dsh-tool-web | external | 1 | object{body:object{content:string,kind:string},statusCode:number,truncated:boolean,url:string} |
 | tool:web_search | network | remote | available | @deepseek-ai/dsh-tool-web | external | 1 | object{content:string,sources:array<object{publishedAt:string,snippet:string,summary:string,title:string,url:string}>,truncated:boolean} |
-| tool:working_directory | local-write | local | available | @deepseek-ai/dsh-tool-working-directory | local | 1 | — |
 | tool:write | local-write | local | available | @deepseek-ai/dsh-tool-fs | local | 4 | object{after:string,before:union<null\|string>,operation:string,path:string} |
 
 ## MCP servers and their tools (122)
@@ -257,7 +254,7 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 
 ## Semantic tags
 
-Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 856 input fields and 101 output fields tagged.
+Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 850 input fields and 104 output fields tagged.
 
 | tag | input fields | output fields |
 |---|---|---|
@@ -265,16 +262,16 @@ Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json
 | content | 38 | 6 |
 | count | 82 | 11 |
 | cursor | 5 | 0 |
-| dir | 17 | 1 |
-| id | 59 | 2 |
+| dir | 16 | 1 |
+| id | 58 | 2 |
 | image | 7 | 1 |
-| json | 69 | 11 |
-| name | 175 | 2 |
-| none | 73 | 10 |
+| json | 68 | 13 |
+| name | 174 | 2 |
+| none | 72 | 11 |
 | offset | 12 | 1 |
 | path | 17 | 5 |
 | pattern | 3 | 0 |
-| query | 36 | 3 |
+| query | 35 | 3 |
 | text | 34 | 11 |
 | unlabeled | 178 | 35 |
 | url | 37 | 2 |
@@ -286,20 +283,20 @@ Scopes: local, repo, notion, memory, team, session, job, connector, external, un
 | external | 40 | 20 |
 | job | 6 | 5 |
 | local | 33 | 22 |
-| local-dir | 7 | 1 |
+| local-dir | 6 | 1 |
 | local-file | 5 | 5 |
 | memory | 14 | 3 |
 | notion | 341 | 0 |
 | repo | 232 | 0 |
 | repo-dir | 2 | 0 |
 | repo-file | 7 | 0 |
-| session | 71 | 34 |
+| session | 66 | 37 |
 | team | 39 | 11 |
 | unknown | 59 | 0 |
 
 ## Blind spots
 
-- Output schemas: statically exportable for 57/70 DSH/DS Bot tools; the other 13 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).
+- Output schemas: statically exportable for 59/67 DSH/DS Bot tools; the other 8 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).
 - MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.
 - Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is "unknown".
 - Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is "installed/mounted", not "active".
@@ -307,3 +304,4 @@ Scopes: local, repo, notion, memory, team, session, job, connector, external, un
 - Skills: the list is the session skill catalog snapshot; a skill installed but not offered to this agent is not listed.
 - MCP: only servers whose tools reached this agent are listed; a configured-but-broken server is invisible here.
 - Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.
+- Raw tool snapshot: 190 name(s) listed, 3 excluded because no installed package registers them (cordis_inspect_list, cordis_inspect_query, working_directory).

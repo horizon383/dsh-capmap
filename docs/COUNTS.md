@@ -14,16 +14,16 @@ Ledger format `dsh-capabilities/1`, graph format `dsh-composition-edges/4`, harn
 | plugin | 15 |
 | preset | 6 |
 | skill | 12 |
-| tool | 70 |
+| tool | 67 |
 
-**Total: 225 capabilities.**
+**Total: 222 capabilities.**
 
 | side effect | count |
 |---|---|
 | destructive | 6 |
-| local-write | 23 |
+| local-write | 22 |
 | network | 127 |
-| read | 48 |
+| read | 46 |
 | spend | 4 |
 | unknown | 17 |
 
@@ -31,7 +31,7 @@ Ledger format `dsh-capabilities/1`, graph format `dsh-composition-edges/4`, harn
 
 | group | total | with outputSchema | without |
 |---|---|---|---|
-| DSH / DS Bot tools | 70 | 57 | 13 |
+| DSH / DS Bot tools | 67 | 59 | 8 |
 | MCP tools | 120 | 0 | 120 |
 
 MCP probe: 2 server(s) probed, 0 reachable, 0 tool(s) listed, 0 with an outputSchema. Statuses: auth-required 2.
@@ -42,10 +42,10 @@ Of the 120 MCP tools, 0 have an output schema. See [MCP-OUTPUT.md](MCP-OUTPUT.md
 
 | tier | edges |
 |---|---|
-| total | 1222 |
+| total | 1241 |
 | exact | 12 |
 | semantic | 64 |
-| type-only | 1146 |
+| type-only | 1165 |
 
 scopeUnknown edges: 78.
 
@@ -53,13 +53,13 @@ scopeUnknown edges: 78.
 |---|---|
 | field+tag+scope | 11 |
 | manifest | 1 |
-| name-only | 107 |
+| name-only | 112 |
 | root-tag | 18 |
-| scope-different | 249 |
+| scope-different | 263 |
 | tag+scope | 46 |
 | whole-string | 790 |
 
-**Clean connections** (distinct producer → consumer pairs joined by an exact or semantic edge): **76**. Type-only pairs: 1146.
+**Clean connections** (distinct producer → consumer pairs joined by an exact or semantic edge): **76**. Type-only pairs: 1165.
 
 ## Bridge projections
 

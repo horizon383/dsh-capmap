@@ -49,6 +49,22 @@ function makeSkeleton({ harnessVersion = '9.9.9' } = {}) {
   if (harnessVersion) {
     fs.writeFileSync(path.join(install, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh', version: harnessVersion }, null, 2))
   }
+
+  // The scan reconciles the tool list against what the install registers, so the
+  // skeleton needs a package that defines read and write; otherwise they are
+  // correctly dropped as removed tools.
+  const toolPkg = path.join(dir, 'dsh-tool-fs')
+  fs.mkdirSync(path.join(toolPkg, 'lib'), { recursive: true })
+  fs.writeFileSync(path.join(toolPkg, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-tool-fs', version: '0.0.0' }, null, 2))
+  fs.writeFileSync(
+    path.join(toolPkg, 'lib', 'index.js'),
+    [
+      'const defineTool = (d) => d',
+      "export const read = defineTool({ name: 'read', output: { schema: { type: 'object' } } })",
+      "export const write = defineTool({ name: 'write', output: { schema: { type: 'object' } } })",
+      '',
+    ].join('\n'),
+  )
   return { dir, profile, install }
 }
 

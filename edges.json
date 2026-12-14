@@ -3,27 +3,27 @@
   "generatedBy": "tools/edges.mjs",
   "from": {
     "ledger": "capabilities.json",
-    "sha256": "777ad80f59a21c7752b616f6dedb0ce1f430132629b04f4c8061e04de1760126"
+    "sha256": "6ade06f0b6111a9401ca292eae804b32e5af9ab83a152edef52241885cabf015"
   },
   "stats": {
-    "edges": 1222,
+    "edges": 1241,
     "byConfidence": {
       "exact": 12,
       "semantic": 64,
-      "type-only": 1146
+      "type-only": 1165
     },
     "byBasis": {
       "whole-string": 790,
       "root-tag": 18,
-      "name-only": 107,
-      "scope-different": 249,
+      "name-only": 112,
+      "scope-different": 263,
       "tag+scope": 46,
       "field+tag+scope": 11,
       "manifest": 1
     },
     "scopeUnknown": 78,
-    "producers": 57,
-    "consumers": 192,
+    "producers": 59,
+    "consumers": 189,
     "projections": {
       "bridges": 3,
       "edges": 8,
@@ -8634,30 +8634,6 @@
         }
       ],
       "why": "glob.root (dir@local-dir) -> update_bot.work_dir by same tag (dir) but a different scope"
-    },
-    {
-      "from": "tool:glob",
-      "to": "tool:working_directory",
-      "confidence": "semantic",
-      "basis": "tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "cd"
-      ],
-      "mappings": [
-        {
-          "fromField": "root",
-          "toField": "cd",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "local-dir",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "glob.root (dir@local-dir) -> working_directory.cd by same tag and scope (dir@local-dir)"
     },
     {
       "from": "tool:grep",
@@ -25305,30 +25281,6 @@
     },
     {
       "from": "tool:skill",
-      "to": "tool:cordis_inspect_query",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "provider"
-      ],
-      "mappings": [
-        {
-          "fromField": "provider",
-          "toField": "provider",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "unlabeled",
-          "toTag": "id",
-          "fromScope": "session",
-          "toScope": "session",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "skill.provider (unlabeled@session) -> cordis_inspect_query.provider by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:skill",
       "to": "tool:delete_capability",
       "confidence": "type-only",
       "basis": "name-only",
@@ -26634,6 +26586,558 @@
         }
       ],
       "why": "terminal_read.text (text@session) -> terminal_send.text by same field name, type, tag and scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.add_comment_to_pending_review",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> add_comment_to_pending_review.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.add_issue_comment",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body",
+        "reaction"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        },
+        {
+          "fromField": "todos[].content",
+          "toField": "reaction",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> add_issue_comment.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.add_reply_to_pull_request_comment",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body",
+        "reaction"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        },
+        {
+          "fromField": "todos[].content",
+          "toField": "reaction",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> add_reply_to_pull_request_comment.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.create_or_update_file",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> create_or_update_file.content by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.create_pull_request",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> create_pull_request.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.issue_write",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> issue_write.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.pull_request_review_write",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> pull_request_review_write.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.update_issue_comment",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> update_issue_comment.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:github.update_pull_request",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "repo",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> update_pull_request.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-create-attachment",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content",
+        "content_type"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        },
+        {
+          "fromField": "todos[].content",
+          "toField": "content_type",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-create-attachment.content by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-create-comment",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "markdown",
+        "selection_with_ellipsis"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "markdown",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        },
+        {
+          "fromField": "todos[].content",
+          "toField": "selection_with_ellipsis",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-create-comment.markdown by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-create-file-upload",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "content_type"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content_type",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-create-file-upload.content_type by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-create-meeting-note",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-create-meeting-note.content by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-create-suggested-edit",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "comment"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "comment",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-create-suggested-edit.comment by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-update-comment",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "markdown"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "markdown",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-update-comment.markdown by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "mcp:notion.notion-update-page",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "notion",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> notion-update-page.content by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "tool:exit_plan_mode",
+      "confidence": "semantic",
+      "basis": "tag+scope",
+      "scopeUnknown": false,
+      "provides": [
+        "plan"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "plan",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "session",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> exit_plan_mode.plan by same tag and scope (content@session)"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "tool:mail_draft",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> mail_draft.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "tool:mail_send",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "body"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> mail_send.body by same tag (content) but a different scope"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "tool:save_capability",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "team",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> save_capability.content by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:todo_write",
+      "to": "tool:write",
+      "confidence": "type-only",
+      "basis": "name-only",
+      "scopeUnknown": false,
+      "provides": [
+        "content"
+      ],
+      "mappings": [
+        {
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "local",
+          "fromArrayElement": true
+        }
+      ],
+      "why": "todo_write.todos[].content (content@session) -> write.content by same field name and type, but the tag or scope differs"
     },
     {
       "from": "tool:update_bot",

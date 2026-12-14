@@ -31,7 +31,7 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 | 6 | sequential | read a file and write its content back to disk | reachable | allow-incomplete | 1 | 0/1 complete | wrong |
 | 7 | parallel | list a GitHub repository's issues and comment on one of them | no path | — | — | — | unreachable-agreed |
 | 8 | sequential | read a file from a GitHub repository and update it in place | no path | — | — | — | unreachable-agreed |
-| 9 | graph | find the working directory, open a terminal there, and read what it printed | no path | — | — | — | correct |
+| 9 | graph | find the working directory, open a terminal there, and read what it printed | error: unknown start tool "tool:working_directory" | — | — | — | correct |
 | 10 | graph | list background jobs and kill one of them | no path | — | — | — | unreachable-agreed |
 
 ## Paths
@@ -87,7 +87,7 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 
 ### 9. find the working directory, open a terminal there, and read what it printed
 
-- no path in any mode
+- unknown start tool "tool:working_directory"
 
 **Verdict: correct** — cwd (dir@local-dir) -> terminal_open.cwd, then sessionId (id@session) -> terminal_read.sessionId. terminal_open.type has no default and is correctly reported missing, so the task needs one user constant; the route itself is right.
 

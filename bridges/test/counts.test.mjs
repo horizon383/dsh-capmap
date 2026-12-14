@@ -94,11 +94,11 @@ test('the README points at the single source instead of quoting a count', () => 
 
 test('golden: the published totals (update together with docs/COUNTS.md)', () => {
   assert.deepEqual(FIGURES, {
-    capabilities: 225,
-    edges: 1222,
+    capabilities: 222,
+    edges: 1241,
     exact: 12,
     semantic: 64,
-    'type-only': 1146,
+    'type-only': 1165,
     clean: 76,
     bridges: 68,
   })

@@ -1,7 +1,7 @@
 {
   "format": "dsh-capabilities/1",
   "generatedBy": "tools/scan-capabilities.mjs",
-  "contentHash": "fa3a9cac6520b8c78ba90d6f66e6d748123f0054b92e7515e8ae6dcb3640a3b0",
+  "contentHash": "b6639684b5cee8643d7641434f8bd17e2ccd1a530dcbe8c5f7bb0d0bc8720c7c",
   "manifest": {
     "file": "capmap.manifest.json",
     "declarations": 7,
@@ -78,6 +78,26 @@
       "dshmarket"
     ]
   },
+  "snapshot": {
+    "tools": "raw/tools.json",
+    "harnessVersion": "0.2.2-rc.5",
+    "targetHarnessVersion": "0.3.0-rc.1",
+    "stale": true,
+    "removed": [
+      {
+        "name": "cordis_inspect_list",
+        "reason": "no installed package registers this name"
+      },
+      {
+        "name": "cordis_inspect_query",
+        "reason": "no installed package registers this name"
+      },
+      {
+        "name": "working_directory",
+        "reason": "no installed package registers this name"
+      }
+    ]
+  },
   "inputs": [
     {
       "path": "raw/tools.json",
@@ -106,10 +126,10 @@
     }
   ],
   "stats": {
-    "total": 225,
+    "total": 222,
     "byKind": {
       "mcp": 122,
-      "tool": 70,
+      "tool": 67,
       "plugin": 15,
       "skill": 12,
       "preset": 6
@@ -118,15 +138,15 @@
       "network": 127,
       "destructive": 6,
       "spend": 4,
-      "local-write": 23,
-      "read": 48,
+      "local-write": 22,
+      "read": 46,
       "unknown": 17
     },
     "outputSchema": {
       "tool": {
-        "total": 70,
-        "withSchema": 57,
-        "withoutSchema": 13
+        "total": 67,
+        "withSchema": 59,
+        "withoutSchema": 8
       },
       "mcp": {
         "total": 120,
@@ -179,24 +199,24 @@
         "repo-file",
         "repo-dir"
       ],
-      "inputFields": 856,
-      "outputFields": 101,
+      "inputFields": 850,
+      "outputFields": 104,
       "byTag": {
         "input": {
           "code": 14,
           "content": 38,
           "count": 82,
           "cursor": 5,
-          "dir": 17,
-          "id": 59,
+          "dir": 16,
+          "id": 58,
           "image": 7,
-          "json": 69,
-          "name": 175,
-          "none": 73,
+          "json": 68,
+          "name": 174,
+          "none": 72,
           "offset": 12,
           "path": 17,
           "pattern": 3,
-          "query": 36,
+          "query": 35,
           "text": 34,
           "unlabeled": 178,
           "url": 37
@@ -207,9 +227,9 @@
           "dir": 1,
           "id": 2,
           "image": 1,
-          "json": 11,
+          "json": 13,
           "name": 2,
-          "none": 10,
+          "none": 11,
           "offset": 1,
           "path": 5,
           "query": 3,
@@ -223,14 +243,14 @@
           "external": 40,
           "job": 6,
           "local": 33,
-          "local-dir": 7,
+          "local-dir": 6,
           "local-file": 5,
           "memory": 14,
           "notion": 341,
           "repo": 232,
           "repo-dir": 2,
           "repo-file": 7,
-          "session": 71,
+          "session": 66,
           "team": 39,
           "unknown": 59
         },
@@ -241,7 +261,7 @@
           "local-dir": 1,
           "local-file": 5,
           "memory": 3,
-          "session": 34,
+          "session": 37,
           "team": 11
         }
       }
@@ -20014,7 +20034,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
+      "outputSchemaReason": "definition exists but builds its tool name at runtime (no static defineTool literal)",
       "typeSignature": {
         "input": "object{bot:string,mode:string,name:string}",
         "output": null
@@ -20520,145 +20540,6 @@
       }
     },
     {
-      "id": "tool:cordis_inspect_list",
-      "kind": "tool",
-      "name": "cordis_inspect_list",
-      "description": "List every Cordis Inspect Provider currently known to the Host, including local Host Providers and the latest manifests synchronized from the Client. Each entry includes its platform, purpose, read-only methods, and input/output schemas. Call this Tool before writing or configuring a plugin, then select the provider and method for cordis_inspect_query from its result. Do not guess names or treat an Inspect method as a business Service that Plugin code can call.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
-      },
-      "outputSchema": null,
-      "sideEffects": "read",
-      "writes": "none",
-      "irreversible": false,
-      "sideEffectsBasis": "manual-review",
-      "sideEffectsNote": "reads host state or renders a view",
-      "cost": {
-        "tokens": "unknown",
-        "latency": "unknown",
-        "billing": "none"
-      },
-      "availability": {
-        "state": "available"
-      },
-      "source": {
-        "layer": "dsh",
-        "package": "@deepseek-ai/dsh-tool-cordis",
-        "origin": "running Harness tool registry"
-      },
-      "evidence": [
-        {
-          "source": "cordis_inspect_query host/Tool.listTools",
-          "detail": "name, description and parameters captured verbatim"
-        }
-      ],
-      "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
-      "typeSignature": {
-        "input": "object{}",
-        "output": null
-      },
-      "semantics": {
-        "scope": "session",
-        "input": {
-          "$": {
-            "tag": "json",
-            "scope": "session"
-          }
-        },
-        "output": {}
-      }
-    },
-    {
-      "id": "tool:cordis_inspect_query",
-      "kind": "tool",
-      "name": "cordis_inspect_query",
-      "description": "Run a read-only query declared by an Inspect Provider. platform, provider, and method must come from cordis_inspect_list, and input must satisfy that method's schema. Use this Tool before writing plugin code to read exact Service methods, Event modes, plugin Config schemas, Tool schemas, theme tokens, or live Slot trees and props. Host queries run locally. A Client query waits for the first valid page response within the configured timeout; otherwise it reports a Client failure or asks you to reconnect and retry. This Tool cannot invoke business Service methods or modify the runtime.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "platform": {
-            "type": "string",
-            "description": "Runtime platform that owns the Provider.",
-            "enum": [
-              "host",
-              "client"
-            ]
-          },
-          "provider": {
-            "type": "string",
-            "description": "Exact Provider ID returned by cordis_inspect_list."
-          },
-          "method": {
-            "type": "string",
-            "description": "Exact method name declared by the Provider manifest."
-          },
-          "input": {
-            "description": "Optional query input; it must satisfy the method input schema."
-          }
-        },
-        "required": [
-          "platform",
-          "provider",
-          "method"
-        ]
-      },
-      "outputSchema": null,
-      "sideEffects": "read",
-      "writes": "none",
-      "irreversible": false,
-      "sideEffectsBasis": "manual-review",
-      "sideEffectsNote": "reads host state or renders a view",
-      "cost": {
-        "tokens": "unknown",
-        "latency": "unknown",
-        "billing": "none"
-      },
-      "availability": {
-        "state": "available"
-      },
-      "source": {
-        "layer": "dsh",
-        "package": "@deepseek-ai/dsh-tool-cordis",
-        "origin": "running Harness tool registry"
-      },
-      "evidence": [
-        {
-          "source": "cordis_inspect_query host/Tool.listTools",
-          "detail": "name, description and parameters captured verbatim"
-        }
-      ],
-      "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
-      "typeSignature": {
-        "input": "object{input:unknown,method:string,platform:string,provider:string}",
-        "output": null
-      },
-      "semantics": {
-        "scope": "session",
-        "input": {
-          "input": {
-            "tag": "query",
-            "scope": "session"
-          },
-          "method": {
-            "tag": "name",
-            "scope": "session"
-          },
-          "platform": {
-            "tag": "none",
-            "scope": "session"
-          },
-          "provider": {
-            "tag": "id",
-            "scope": "session"
-          }
-        },
-        "output": {}
-      }
-    },
-    {
       "id": "tool:delegate_work",
       "kind": "tool",
       "name": "delegate_work",
@@ -20885,7 +20766,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
+      "outputSchemaReason": "definition exists but builds its tool name at runtime (no static defineTool literal)",
       "typeSignature": {
         "input": "object{bot:string,name:string}",
         "output": null
@@ -21060,7 +20941,18 @@
           "plan"
         ]
       },
-      "outputSchema": null,
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approved"
+        ]
+      },
       "sideEffects": "local-write",
       "writes": "local",
       "irreversible": false,
@@ -21085,11 +20977,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
+      "outputSchemaSource": "@deepseek-ai/dsh-plan-mode/lib/index.js",
+      "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{plan:string}",
-        "output": null
+        "output": "object{approved:boolean}"
       },
       "semantics": {
         "scope": "session",
@@ -21099,7 +20991,12 @@
             "scope": "session"
           }
         },
-        "output": {}
+        "output": {
+          "approved": {
+            "tag": "none",
+            "scope": "session"
+          }
+        }
       }
     },
     {
@@ -23061,7 +22958,7 @@
         }
       ],
       "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
+      "outputSchemaReason": "definition exists but builds its tool name at runtime (no static defineTool literal)",
       "typeSignature": {
         "input": "object{diagnostics:string,steps:string,title:string,what:string}",
         "output": null
@@ -25803,7 +25700,54 @@
           "todos"
         ]
       },
-      "outputSchema": null,
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "completed": {
+                "type": "integer"
+              },
+              "inProgress": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              }
+            }
+          },
+          "todos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "content": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed"
+                  ]
+                }
+              },
+              "required": [
+                "content",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "todos"
+        ]
+      },
       "sideEffects": "local-write",
       "writes": "local",
       "irreversible": false,
@@ -25828,11 +25772,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
+      "outputSchemaSource": "@deepseek-ai/dsh-tool-todo/lib/index.js",
+      "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{todos:array<object{content:string,status:string}>}",
-        "output": null
+        "output": "object{counts:object{completed:number,inProgress:number,pending:number},todos:array<object{content:string,status:string}>}"
       },
       "semantics": {
         "scope": "session",
@@ -25842,7 +25786,16 @@
             "scope": "session"
           }
         },
-        "output": {}
+        "output": {
+          "counts": {
+            "tag": "json",
+            "scope": "session"
+          },
+          "todos": {
+            "tag": "json",
+            "scope": "session"
+          }
+        }
       }
     },
     {
@@ -26461,62 +26414,6 @@
       }
     },
     {
-      "id": "tool:working_directory",
-      "kind": "tool",
-      "name": "working_directory",
-      "description": "Read the current working directory, or change it with cd. Relative paths use the current directory. Existing shells and running processes keep their own directories.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "cd": {
-            "type": "string",
-            "description": "Existing directory to enter. Omit to read the current directory."
-          }
-        }
-      },
-      "outputSchema": null,
-      "sideEffects": "local-write",
-      "writes": "local",
-      "irreversible": false,
-      "sideEffectsBasis": "manual-review",
-      "sideEffectsNote": "changes local files, session state, or the profile",
-      "cost": {
-        "tokens": "unknown",
-        "latency": "unknown",
-        "billing": "none"
-      },
-      "availability": {
-        "state": "available"
-      },
-      "source": {
-        "layer": "dsh",
-        "package": "@deepseek-ai/dsh-tool-working-directory",
-        "origin": "running Harness tool registry"
-      },
-      "evidence": [
-        {
-          "source": "cordis_inspect_query host/Tool.listTools",
-          "detail": "name, description and parameters captured verbatim"
-        }
-      ],
-      "outputSchemaSource": null,
-      "outputSchemaReason": "definition not found in installed packages that register tools",
-      "typeSignature": {
-        "input": "object{cd:string}",
-        "output": null
-      },
-      "semantics": {
-        "scope": "local",
-        "input": {
-          "cd": {
-            "tag": "dir",
-            "scope": "local-dir"
-          }
-        },
-        "output": {}
-      }
-    },
-    {
       "id": "tool:write",
       "kind": "tool",
       "name": "write",
@@ -26665,13 +26562,14 @@
     }
   ],
   "blindSpots": [
-    "Output schemas: statically exportable for 57/70 DSH/DS Bot tools; the other 13 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).",
+    "Output schemas: statically exportable for 59/67 DSH/DS Bot tools; the other 8 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).",
     "MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.",
     "Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is \"unknown\".",
     "Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is \"installed/mounted\", not \"active\".",
     "Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.",
     "Skills: the list is the session skill catalog snapshot; a skill installed but not offered to this agent is not listed.",
     "MCP: only servers whose tools reached this agent are listed; a configured-but-broken server is invisible here.",
-    "Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown."
+    "Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.",
+    "Raw tool snapshot: 190 name(s) listed, 3 excluded because no installed package registers them (cordis_inspect_list, cordis_inspect_query, working_directory)."
   ]
 }

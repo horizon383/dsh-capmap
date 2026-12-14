@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
 import { classifyTool, toolLayer, toolPackage } from '../lib/classify.mjs'
 import { scanProfile } from '../lib/profile-scan.mjs'
-import { exportOutputSchemas } from '../lib/output-schemas.mjs'
+import { exportOutputSchemas, toolPresenceStatus } from '../lib/output-schemas.mjs'
+import { checkSnapshotVersion } from '../lib/snapshot-guard.mjs'
 import { normalizeSchema, typeSignature } from '../lib/schema.mjs'
 import { attachSemantics, SCOPES, SCOPE_REFINEMENTS, SEMANTIC_TAGS } from '../lib/semantics.mjs'
 import { mcpOutputFor, probeSummary, splitMcpId } from '../lib/mcp-output.mjs'
@@ -106,9 +107,39 @@ if (!scan.harness.readable || !scan.harness.version) {
   process.exit(2)
 }
 
+// The tool list comes from a captured snapshot, not from the running process, so a
+// snapshot from another release reports tools this install no longer has while the
+// rest of the ledger looks freshly scanned.
+const snapshotVersion = toolsRaw.data.harnessVersion ?? null
+const staleGuard = checkSnapshotVersion({
+  snapshotVersion,
+  targetVersion: scan.harness.version,
+  allowStale: argv.includes('--allow-stale-snapshot'),
+})
+if (staleGuard.message) console.error(`snapshot: ${staleGuard.message}`)
+if (!staleGuard.ok) {
+  console.error(
+    'refusing to scan: the ledger would list tools this install does not have.\n' +
+      'Recapture raw/ against this release, or pass --allow-stale-snapshot to scan anyway\n' +
+      '(the ledger then records which snapshot it was built from).',
+  )
+  process.exit(2)
+}
+
+// Which names does this install actually know? A name the snapshot lists but no
+// package defines — and whose owning package no longer even mentions it — is a
+// *removed* tool, not a tool whose schema could not be read. Names built at
+// runtime stay: they exist, the static extractor just cannot name them.
+const rawToolPresence = toolPresenceStatus(
+  toolsRaw.data.tools
+    .filter((tool) => !/^mcp__/.test(tool.name))
+    .map((tool) => ({ name: tool.name, packageName: toolPackage(tool.name) })),
+  { profileDir, installDir },
+)
+const removedTools = []
+
 const capabilities = []
 const blindSpots = []
-
 /** @param {any} entry */
 function add(entry) {
   capabilities.push(entry)
@@ -125,6 +156,13 @@ for (const tool of toolsRaw.data.tools) {
   const cls = classifyTool(name)
   const inputSchema = tool.parameters ?? null
   const mcp = /^mcp__([a-z0-9_-]+)__(.+)$/.exec(name)
+
+  // A snapshot entry no installed package knows is a tool the target release
+  // removed. Recorded and excluded, never turned into an entry with a null schema.
+  if (!mcp && rawToolPresence.get(name) === 'missing') {
+    removedTools.push({ name, reason: 'no installed package registers this name' })
+    continue
+  }
 
   const base = {
     description: tool.description ?? null,
@@ -434,7 +472,10 @@ blindSpots.push(
   'Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.',
   'Skills: the list is the session skill catalog snapshot; a skill installed but not offered to this agent is not listed.',
   'MCP: only servers whose tools reached this agent are listed; a configured-but-broken server is invisible here.',
-  'Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.',
+  `Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.`,
+  `Raw tool snapshot: ${toolsRaw.data.tools.length} name(s) listed, ${removedTools.length} excluded because no installed package registers them` +
+    (removedTools.length ? ` (${removedTools.map((t) => t.name).join(', ')})` : '') +
+    '.',
 )
 
 /**
@@ -460,6 +501,15 @@ const doc = {
     : null,
   harness: { version: scan.harness.version, package: scan.harness.name },
   profile: { name: scan.profile.name, bundles: scan.profile.bundles, dependencies: scan.profile.dependencies },
+  // Which capture the tool list came from, and what the target install no longer
+  // registers. A stale snapshot is never allowed to look like a clean scan.
+  snapshot: {
+    tools: 'raw/tools.json',
+    harnessVersion: snapshotVersion,
+    targetHarnessVersion: scan.harness.version,
+    stale: staleGuard.stale,
+    removed: removedTools,
+  },
   inputs: [
     { path: 'raw/tools.json', sha256: toolsRaw.sha256, count: toolsRaw.data.tools.length },
     { path: 'raw/connectors.json', sha256: connectorsRaw.sha256, count: connectorsRaw.data.connected.length },
