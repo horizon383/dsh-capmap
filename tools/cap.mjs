@@ -418,6 +418,9 @@ if (command === 'plan') {
   if (
     out({
       command: 'plan',
+      // The version tag is what lets a caller in another agent notice a shape
+      // change instead of silently reading the wrong field. See docs/INTERFACE.md.
+      contract: 'capmap-plan-json/1',
       goal: plan.goal,
       tokens: plan.tokens,
       reason: plan.reason,
