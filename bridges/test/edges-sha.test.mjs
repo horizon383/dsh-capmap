@@ -33,6 +33,6 @@ test('the graph agrees with the published counts', () => {
 
 test('golden: the graph totals as published (update together with docs/COUNTS.md)', () => {
   const edges = JSON.parse(fs.readFileSync(path.join(ROOT, 'edges.json'), 'utf8'))
-  assert.deepEqual(edges.stats.byConfidence, { exact: 13, semantic: 68, 'type-only': 1133 })
-  assert.equal(edges.stats.edges, 1214)
+  assert.deepEqual(edges.stats.byConfidence, { exact: 12, semantic: 64, 'type-only': 1146 })
+  assert.equal(edges.stats.edges, 1222)
 })

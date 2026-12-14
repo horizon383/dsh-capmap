@@ -1,7 +1,7 @@
 {
   "format": "dsh-capabilities/1",
   "generatedBy": "tools/scan-capabilities.mjs",
-  "contentHash": "6a15788b45e70302796d450cd7ada2067b95d579000945b4c96ddffc21932995",
+  "contentHash": "fa3a9cac6520b8c78ba90d6f66e6d748123f0054b92e7515e8ae6dcb3640a3b0",
   "manifest": {
     "file": "capmap.manifest.json",
     "declarations": 7,
@@ -48,7 +48,7 @@
     ]
   },
   "harness": {
-    "version": "0.2.2-rc.5",
+    "version": "0.3.0-rc.1",
     "package": "@deepseek-ai/dsh"
   },
   "profile": {
@@ -56,9 +56,12 @@
     "bundles": [
       "@deepseek-ai/dsh-base",
       "@deepseek-ai/dsh-web-app",
+      "@deepseek-ai/dsh-desktop-host",
       "@deepseek-ai/dsh-experimental-terminal-bundle",
+      "ds-bot",
       "dsh-context-aging",
-      "ds-bot"
+      "dshmarket",
+      "dsh-drawai"
     ],
     "dependencies": [
       "@deepseek-ai/dsh-experimental-terminal-bundle",
@@ -99,31 +102,31 @@
     {
       "path": "profile package.json",
       "sha256": null,
-      "count": 14
+      "count": 15
     }
   ],
   "stats": {
-    "total": 223,
+    "total": 225,
     "byKind": {
       "mcp": 122,
       "tool": 70,
-      "plugin": 14,
+      "plugin": 15,
       "skill": 12,
-      "preset": 5
+      "preset": 6
     },
     "bySideEffect": {
       "network": 127,
       "destructive": 6,
       "spend": 4,
       "local-write": 23,
-      "read": 47,
-      "unknown": 16
+      "read": 48,
+      "unknown": 17
     },
     "outputSchema": {
       "tool": {
         "total": 70,
-        "withSchema": 61,
-        "withoutSchema": 9
+        "withSchema": 57,
+        "withoutSchema": 13
       },
       "mcp": {
         "total": 120,
@@ -177,7 +180,7 @@
         "repo-dir"
       ],
       "inputFields": 856,
-      "outputFields": 104,
+      "outputFields": 101,
       "byTag": {
         "input": {
           "code": 14,
@@ -201,17 +204,17 @@
         "output": {
           "content": 6,
           "count": 11,
-          "dir": 2,
+          "dir": 1,
           "id": 2,
           "image": 1,
-          "json": 13,
+          "json": 11,
           "name": 2,
           "none": 10,
           "offset": 1,
           "path": 5,
-          "query": 1,
+          "query": 3,
           "text": 11,
-          "unlabeled": 37,
+          "unlabeled": 35,
           "url": 2
         }
       },
@@ -234,11 +237,11 @@
         "output": {
           "external": 20,
           "job": 5,
-          "local": 20,
-          "local-dir": 2,
+          "local": 22,
+          "local-dir": 1,
           "local-file": 5,
           "memory": 3,
-          "session": 38,
+          "session": 34,
           "team": 11
         }
       }
@@ -17508,7 +17511,7 @@
       "source": {
         "layer": "dsh-install",
         "package": "@deepseek-ai/dsh-base",
-        "version": "0.2.2-rc.5",
+        "version": "0.3.0-rc.1",
         "installType": "registry",
         "installSpec": "bundle",
         "dir": "<LOCAL_CHECKOUT>/dsh-base",
@@ -17545,7 +17548,7 @@
         },
         {
           "id": "session",
-          "name": "@deepseek-ai/dsh-session"
+          "name": "@deepseek-ai/dsh-session-store"
         },
         {
           "id": "session-log-deepseek",
@@ -17616,6 +17619,10 @@
           "name": "@deepseek-ai/dsh-deepseek-account"
         },
         {
+          "id": "deepseek-auth",
+          "name": "@deepseek-ai/dsh-deepseek-auth"
+        },
+        {
           "id": "credentials",
           "name": "@deepseek-ai/dsh-credentials-local"
         },
@@ -17626,6 +17633,10 @@
         {
           "id": "session-persistence-jsonl",
           "name": "@deepseek-ai/dsh-session-persistence-jsonl"
+        },
+        {
+          "id": "session-data-persisted",
+          "name": "@deepseek-ai/dsh-session-data-persisted"
         },
         {
           "id": "attachment-local",
@@ -17640,12 +17651,16 @@
           "name": "@deepseek-ai/dsh-working-directory"
         },
         {
-          "id": "tool-working-directory",
-          "name": "@deepseek-ai/dsh-tool-working-directory"
+          "id": "working-directory-context",
+          "name": "@deepseek-ai/dsh-working-directory-context"
         },
         {
           "id": "session-projection",
           "name": "@deepseek-ai/dsh-session-projection"
+        },
+        {
+          "id": "agent-preset-registry",
+          "name": "@deepseek-ai/dsh-agent-preset-registry"
         },
         {
           "id": "storage",
@@ -17674,6 +17689,10 @@
         {
           "id": "subprocess",
           "name": "@deepseek-ai/dsh-subprocess-local"
+        },
+        {
+          "id": "cli-account",
+          "name": "@deepseek-ai/dsh-cli-account"
         },
         {
           "id": "sandbox",
@@ -17742,6 +17761,10 @@
         {
           "id": "tool-skill",
           "name": "@deepseek-ai/dsh-tool-skill"
+        },
+        {
+          "id": "upstream-skills",
+          "name": "@deepseek-ai/dsh-upstream-skills"
         },
         {
           "id": "commands",
@@ -17888,12 +17911,12 @@
           "name": "@deepseek-ai/dsh-tools"
         },
         {
-          "id": "tool-executor-native",
-          "name": "@deepseek-ai/dsh-tool-executor-native"
+          "id": "tool-registry-native",
+          "name": "@deepseek-ai/dsh-tool-registry-native"
         },
         {
-          "id": "tool-executor-ptc",
-          "name": "@deepseek-ai/dsh-tool-executor-ptc"
+          "id": "tool-registry-ptc",
+          "name": "@deepseek-ai/dsh-tool-registry-ptc"
         },
         {
           "id": "system-prompt",
@@ -17924,7 +17947,66 @@
         },
         {
           "source": "@deepseek-ai/dsh-base patch",
-          "detail": "99 loader row(s): tool-plugin-manager, plugin-manager, timer, hmr, llm, deepseek-llm-api-extensions, session, session-log-deepseek, typert, typert-loader, typert-gateway, remote-access, session-title, session-title-llm, user-questions, agent, plugin-package-inventory-deepseek, agent-default-model, jobs, llm-retry, config-editor, settings, authorization, deepseek-account, credentials, llm-pi-ai, session-persistence-jsonl, attachment-local, session-query-sqlite, working-directory, tool-working-directory, session-projection, storage, storage-json, storage-domain, session-projection-cache, otel, session-telemetry-otel, subprocess, sandbox, sandbox-policy, bash-sandbox, pwsh-sandbox, approval, permission, shell-env, tool-bash, tool-pwsh, tool-jobs, fs-observation-policy, tool-fs, tool-fs-search, agent-instructions, skill, skill-filesystem, tool-skill, commands, command-feedback, goal, goal-round-driver, command-goal, plan-mode, token-meter, compaction-basic, command-compact, subagent, agent-team, tool-agent-team, subagent-spawn-in-process, subagent-fork-in-process, tool-subagent-control, tool-subagent, tool-subagent-fork, ptc-runtime, workflow-ptc, tool-workflow, timeout-policy, spill-local, spill-policy, session-checkpoint-policy, tool-result-pruner, image-offload, tool-todo, tool-goal, repeat-tool-reminder, web, web-search-deepseek, web-deepseek-api, web-fetch-http, tool-web, mcp-resources, tools, tool-executor-native, tool-executor-ptc, system-prompt, agent-loop, fs-sandbox, llm-deepseek, llm-deepseek-account"
+          "detail": "104 loader row(s): tool-plugin-manager, plugin-manager, timer, hmr, llm, deepseek-llm-api-extensions, session, session-log-deepseek, typert, typert-loader, typert-gateway, remote-access, session-title, session-title-llm, user-questions, agent, plugin-package-inventory-deepseek, agent-default-model, jobs, llm-retry, config-editor, settings, authorization, deepseek-account, deepseek-auth, credentials, llm-pi-ai, session-persistence-jsonl, session-data-persisted, attachment-local, session-query-sqlite, working-directory, working-directory-context, session-projection, agent-preset-registry, storage, storage-json, storage-domain, session-projection-cache, otel, session-telemetry-otel, subprocess, cli-account, sandbox, sandbox-policy, bash-sandbox, pwsh-sandbox, approval, permission, shell-env, tool-bash, tool-pwsh, tool-jobs, fs-observation-policy, tool-fs, tool-fs-search, agent-instructions, skill, skill-filesystem, tool-skill, upstream-skills, commands, command-feedback, goal, goal-round-driver, command-goal, plan-mode, token-meter, compaction-basic, command-compact, subagent, agent-team, tool-agent-team, subagent-spawn-in-process, subagent-fork-in-process, tool-subagent-control, tool-subagent, tool-subagent-fork, ptc-runtime, workflow-ptc, tool-workflow, timeout-policy, spill-local, spill-policy, session-checkpoint-policy, tool-result-pruner, image-offload, tool-todo, tool-goal, repeat-tool-reminder, web, web-search-deepseek, web-deepseek-api, web-fetch-http, tool-web, mcp-resources, tools, tool-registry-native, tool-registry-ptc, system-prompt, agent-loop, fs-sandbox, llm-deepseek, llm-deepseek-account"
+        }
+      ],
+      "outputSchemaSource": null,
+      "outputSchemaReason": "a plugin package has no model-visible output schema",
+      "typeSignature": {
+        "input": null,
+        "output": null
+      },
+      "semantics": {
+        "scope": "unknown",
+        "input": {},
+        "output": {}
+      }
+    },
+    {
+      "id": "plugin:@deepseek-ai/dsh-desktop-host",
+      "kind": "plugin",
+      "name": "@deepseek-ai/dsh-desktop-host",
+      "description": "Private Node-mode host process for the Electron desktop application",
+      "inputSchema": null,
+      "outputSchema": null,
+      "sideEffects": "unknown",
+      "writes": "unknown",
+      "irreversible": false,
+      "sideEffectsBasis": "unknown",
+      "sideEffectsNote": "a plugin runs inside the Host process; its effect depends on its code and config",
+      "cost": {
+        "tokens": "unknown",
+        "latency": "unknown",
+        "billing": "none"
+      },
+      "source": {
+        "layer": "dsh-install",
+        "package": "@deepseek-ai/dsh-desktop-host",
+        "version": "0.3.0-rc.1",
+        "installType": "registry",
+        "installSpec": "bundle",
+        "dir": "<LOCAL_CHECKOUT>/dsh-desktop-host",
+        "origin": "profile bundle"
+      },
+      "availability": {
+        "state": "installed",
+        "mounted": true
+      },
+      "provides": [
+        {
+          "id": "remote-config",
+          "name": "@deepseek-ai/dsh-remote-config"
+        }
+      ],
+      "presets": [],
+      "evidence": [
+        {
+          "source": "profile package.json",
+          "detail": "\"@deepseek-ai/dsh-desktop-host\": \"bundle\""
+        },
+        {
+          "source": "@deepseek-ai/dsh-desktop-host patch",
+          "detail": "1 loader row(s): remote-config"
         }
       ],
       "outputSchemaSource": null,
@@ -18018,7 +18100,7 @@
       "source": {
         "layer": "dsh-install",
         "package": "@deepseek-ai/dsh-web-app",
-        "version": "0.2.2-rc.5",
+        "version": "0.3.0-rc.1",
         "installType": "registry",
         "installSpec": "bundle",
         "dir": "<LOCAL_CHECKOUT>/dsh-web-app",
@@ -18030,6 +18112,7 @@
       },
       "provides": [],
       "presets": [
+        "chat",
         "cordis",
         "minimal",
         "ptc",
@@ -18502,11 +18585,11 @@
         "installType": "registry",
         "installSpec": "0.4.10",
         "dir": "<LOCAL_CHECKOUT>/dsh-drawai",
-        "origin": "profile dependency"
+        "origin": "profile bundle"
       },
       "availability": {
         "state": "installed",
-        "mounted": false
+        "mounted": true
       },
       "provides": [
         {
@@ -18681,11 +18764,11 @@
         "installType": "registry",
         "installSpec": "^1.66.45",
         "dir": "<LOCAL_CHECKOUT>/dshmarket",
-        "origin": "profile dependency"
+        "origin": "profile bundle"
       },
       "availability": {
         "state": "installed",
-        "mounted": false
+        "mounted": true
       },
       "provides": [
         {
@@ -18706,6 +18789,51 @@
       ],
       "outputSchemaSource": null,
       "outputSchemaReason": "a plugin package has no model-visible output schema",
+      "typeSignature": {
+        "input": null,
+        "output": null
+      },
+      "semantics": {
+        "scope": "unknown",
+        "input": {},
+        "output": {}
+      }
+    },
+    {
+      "id": "preset:chat",
+      "kind": "preset",
+      "name": "chat",
+      "description": null,
+      "inputSchema": null,
+      "outputSchema": null,
+      "sideEffects": "read",
+      "writes": "none",
+      "irreversible": false,
+      "sideEffectsBasis": "manual-review",
+      "sideEffectsNote": "a preset is a composition declaration; choosing it changes which plugins a new session mounts",
+      "cost": {
+        "tokens": "unknown",
+        "latency": "unknown",
+        "billing": "none"
+      },
+      "source": {
+        "layer": "dsh-install",
+        "package": "@deepseek-ai/dsh-web-app",
+        "origin": "@deepseek-ai/dsh-web-app/presets/chat.patch.yml"
+      },
+      "availability": {
+        "state": "declared-by-mounted-bundle"
+      },
+      "order": 2,
+      "pluginCount": 4,
+      "evidence": [
+        {
+          "source": "@deepseek-ai/dsh-web-app/presets/chat.patch.yml",
+          "detail": "loader row preset-chat, 4 top-level plugin row(s)"
+        }
+      ],
+      "outputSchemaSource": null,
+      "outputSchemaReason": "a preset is a composition declaration",
       "typeSignature": {
         "input": null,
         "output": null
@@ -18741,7 +18869,7 @@
       "availability": {
         "state": "declared-by-mounted-bundle"
       },
-      "order": 4,
+      "order": 5,
       "pluginCount": 23,
       "evidence": [
         {
@@ -18786,7 +18914,7 @@
       "availability": {
         "state": "declared-by-mounted-bundle"
       },
-      "order": 3,
+      "order": 4,
       "pluginCount": 4,
       "evidence": [
         {
@@ -18876,7 +19004,7 @@
       "availability": {
         "state": "declared-by-mounted-bundle"
       },
-      "order": 2,
+      "order": 3,
       "pluginCount": 24,
       "evidence": [
         {
@@ -18922,11 +19050,11 @@
         "state": "declared-by-mounted-bundle"
       },
       "order": 1,
-      "pluginCount": 23,
+      "pluginCount": 24,
       "evidence": [
         {
           "source": "@deepseek-ai/dsh-web-app/presets/standard.patch.yml",
-          "detail": "loader row preset-standard, 23 top-level plugin row(s)"
+          "detail": "loader row preset-standard, 24 top-level plugin row(s)"
         }
       ],
       "outputSchemaSource": null,
@@ -19289,7 +19417,7 @@
       },
       "source": {
         "layer": "dsh-install",
-        "package": "dsh-skill-office",
+        "package": null,
         "origin": "session skill catalog"
       },
       "availability": {
@@ -19299,10 +19427,6 @@
         {
           "source": "session skill catalog",
           "detail": "name and description as offered to this agent"
-        },
-        {
-          "source": "dsh-skill-office/skills/office-docx/SKILL.md",
-          "detail": "skill file found in the installed package"
         }
       ],
       "outputSchemaSource": null,
@@ -19336,7 +19460,7 @@
       },
       "source": {
         "layer": "dsh-install",
-        "package": "dsh-skill-office",
+        "package": null,
         "origin": "session skill catalog"
       },
       "availability": {
@@ -19346,10 +19470,6 @@
         {
           "source": "session skill catalog",
           "detail": "name and description as offered to this agent"
-        },
-        {
-          "source": "dsh-skill-office/skills/office-pptx/SKILL.md",
-          "detail": "skill file found in the installed package"
         }
       ],
       "outputSchemaSource": null,
@@ -19430,7 +19550,7 @@
       },
       "source": {
         "layer": "dsh-install",
-        "package": "dsh-skill-office",
+        "package": null,
         "origin": "session skill catalog"
       },
       "availability": {
@@ -19440,10 +19560,6 @@
         {
           "source": "session skill catalog",
           "detail": "name and description as offered to this agent"
-        },
-        {
-          "source": "dsh-skill-office/skills/office-xlsx/SKILL.md",
-          "detail": "skill file found in the installed package"
         }
       ],
       "outputSchemaSource": null,
@@ -20412,9 +20528,7 @@
         "type": "object",
         "properties": {}
       },
-      "outputSchema": {
-        "type": "json"
-      },
+      "outputSchema": null,
       "sideEffects": "read",
       "writes": "none",
       "irreversible": false,
@@ -20439,11 +20553,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": "@deepseek-ai/dsh-tool-cordis/lib/index.js",
-      "outputSchemaReason": null,
+      "outputSchemaSource": null,
+      "outputSchemaReason": "definition not found in installed packages that register tools",
       "typeSignature": {
         "input": "object{}",
-        "output": "unknown"
+        "output": null
       },
       "semantics": {
         "scope": "session",
@@ -20453,12 +20567,7 @@
             "scope": "session"
           }
         },
-        "output": {
-          "$": {
-            "tag": "unlabeled",
-            "scope": "session"
-          }
-        }
+        "output": {}
       }
     },
     {
@@ -20495,9 +20604,7 @@
           "method"
         ]
       },
-      "outputSchema": {
-        "type": "json"
-      },
+      "outputSchema": null,
       "sideEffects": "read",
       "writes": "none",
       "irreversible": false,
@@ -20522,11 +20629,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": "@deepseek-ai/dsh-tool-cordis/lib/index.js",
-      "outputSchemaReason": null,
+      "outputSchemaSource": null,
+      "outputSchemaReason": "definition not found in installed packages that register tools",
       "typeSignature": {
         "input": "object{input:unknown,method:string,platform:string,provider:string}",
-        "output": "unknown"
+        "output": null
       },
       "semantics": {
         "scope": "session",
@@ -20548,12 +20655,7 @@
             "scope": "session"
           }
         },
-        "output": {
-          "$": {
-            "tag": "unlabeled",
-            "scope": "session"
-          }
-        }
+        "output": {}
       }
     },
     {
@@ -21025,6 +21127,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "incomplete": {
+            "type": "string",
+            "description": "Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the paths are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics."
+          },
           "paths": {
             "type": "array",
             "items": {
@@ -21068,7 +21174,7 @@
       "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{path:string,pattern:string}",
-        "output": "object{paths:string[],root:string}"
+        "output": "object{incomplete:string,paths:string[],root:string}"
       },
       "semantics": {
         "scope": "local",
@@ -21083,6 +21189,10 @@
           }
         },
         "output": {
+          "incomplete": {
+            "tag": "query",
+            "scope": "local"
+          },
           "paths": {
             "tag": "json",
             "scope": "local"
@@ -21123,6 +21233,10 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "incomplete": {
+            "type": "string",
+            "description": "Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the matches are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics."
+          },
           "matches": {
             "type": "array",
             "items": {
@@ -21179,7 +21293,7 @@
       "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{include:string,path:string,pattern:string}",
-        "output": "object{matches:array<object{line:string,lineNumber:number,path:string}>}"
+        "output": "object{incomplete:string,matches:array<object{line:string,lineNumber:number,path:string}>}"
       },
       "semantics": {
         "scope": "local",
@@ -21198,6 +21312,10 @@
           }
         },
         "output": {
+          "incomplete": {
+            "tag": "query",
+            "scope": "local"
+          },
           "matches": {
             "tag": "json",
             "scope": "local"
@@ -24823,6 +24941,9 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "host": {
+                    "type": "string"
+                  },
                   "kind": {
                     "type": "string",
                     "const": "directory"
@@ -24907,7 +25028,7 @@
       "outputSchemaReason": null,
       "typeSignature": {
         "input": "object{name:string}",
-        "output": "object{content:string,name:string,provider:string,resourceBase:union<object{description:string,kind:string}|object{kind:string,path:string}|object{kind:string,url:string}>}"
+        "output": "object{content:string,name:string,provider:string,resourceBase:union<object{description:string,kind:string}|object{host:string,kind:string,path:string}|object{kind:string,url:string}>}"
       },
       "semantics": {
         "scope": "session",
@@ -25682,54 +25803,7 @@
           "todos"
         ]
       },
-      "outputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "counts": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "completed": {
-                "type": "integer"
-              },
-              "inProgress": {
-                "type": "integer"
-              },
-              "pending": {
-                "type": "integer"
-              }
-            }
-          },
-          "todos": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "content": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "pending",
-                    "in_progress",
-                    "completed"
-                  ]
-                }
-              },
-              "required": [
-                "content",
-                "status"
-              ]
-            }
-          }
-        },
-        "required": [
-          "todos"
-        ]
-      },
+      "outputSchema": null,
       "sideEffects": "local-write",
       "writes": "local",
       "irreversible": false,
@@ -25754,11 +25828,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": "@deepseek-ai/dsh-tool-todo/lib/index.js",
-      "outputSchemaReason": null,
+      "outputSchemaSource": null,
+      "outputSchemaReason": "definition not found in installed packages that register tools",
       "typeSignature": {
         "input": "object{todos:array<object{content:string,status:string}>}",
-        "output": "object{counts:object{completed:number,inProgress:number,pending:number},todos:array<object{content:string,status:string}>}"
+        "output": null
       },
       "semantics": {
         "scope": "session",
@@ -25768,16 +25842,7 @@
             "scope": "session"
           }
         },
-        "output": {
-          "counts": {
-            "tag": "json",
-            "scope": "session"
-          },
-          "todos": {
-            "tag": "json",
-            "scope": "session"
-          }
-        }
+        "output": {}
       }
     },
     {
@@ -26409,19 +26474,7 @@
           }
         }
       },
-      "outputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "cwd": {
-            "type": "string",
-            "description": "Current absolute working directory."
-          }
-        },
-        "required": [
-          "cwd"
-        ]
-      },
+      "outputSchema": null,
       "sideEffects": "local-write",
       "writes": "local",
       "irreversible": false,
@@ -26446,11 +26499,11 @@
           "detail": "name, description and parameters captured verbatim"
         }
       ],
-      "outputSchemaSource": "@deepseek-ai/dsh-tool-working-directory/lib/index.js",
-      "outputSchemaReason": null,
+      "outputSchemaSource": null,
+      "outputSchemaReason": "definition not found in installed packages that register tools",
       "typeSignature": {
         "input": "object{cd:string}",
-        "output": "object{cwd:string}"
+        "output": null
       },
       "semantics": {
         "scope": "local",
@@ -26460,12 +26513,7 @@
             "scope": "local-dir"
           }
         },
-        "output": {
-          "cwd": {
-            "tag": "dir",
-            "scope": "local-dir"
-          }
-        }
+        "output": {}
       }
     },
     {
@@ -26617,7 +26665,7 @@
     }
   ],
   "blindSpots": [
-    "Output schemas: statically exportable for 61/70 DSH/DS Bot tools; the other 9 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).",
+    "Output schemas: statically exportable for 57/70 DSH/DS Bot tools; the other 13 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).",
     "MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.",
     "Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is \"unknown\".",
     "Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is \"installed/mounted\", not \"active\".",

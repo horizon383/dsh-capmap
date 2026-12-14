@@ -3,26 +3,26 @@
   "generatedBy": "tools/edges.mjs",
   "from": {
     "ledger": "capabilities.json",
-    "sha256": "a9c0893c5e32e5d73e1c5c78e10cae1d2fffbe65ac57f77b60cd4314c525d1d1"
+    "sha256": "777ad80f59a21c7752b616f6dedb0ce1f430132629b04f4c8061e04de1760126"
   },
   "stats": {
-    "edges": 1214,
+    "edges": 1222,
     "byConfidence": {
-      "exact": 13,
-      "semantic": 68,
-      "type-only": 1133
+      "exact": 12,
+      "semantic": 64,
+      "type-only": 1146
     },
     "byBasis": {
       "whole-string": 790,
       "root-tag": 18,
-      "name-only": 113,
-      "scope-different": 230,
-      "tag+scope": 50,
-      "field+tag+scope": 12,
+      "name-only": 107,
+      "scope-different": 249,
+      "tag+scope": 46,
+      "field+tag+scope": 11,
       "manifest": 1
     },
-    "scopeUnknown": 83,
-    "producers": 61,
+    "scopeUnknown": 78,
+    "producers": 57,
     "consumers": 192,
     "projections": {
       "bridges": 3,
@@ -7867,6 +7867,378 @@
     },
     {
       "from": "tool:glob",
+      "to": "mcp:github.search_code",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> search_code.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:github.search_commits",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> search_commits.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:github.search_issues",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> search_issues.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:github.search_pull_requests",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> search_pull_requests.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:github.search_repositories",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> search_repositories.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-get-groups",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-get-groups.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-get-teams",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-get-teams.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-get-users",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-get-users.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-memory-search",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-memory-search.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-query-multiple-data-sources",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-query-multiple-data-sources.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-query-sessions",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-query-sessions.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-search",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query",
+        "query_type",
+        "sort"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "query_type",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "sort",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-search.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-search-agents",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-search-agents.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "mcp:notion.notion-search-sessions",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "lookback",
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "lookback",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> notion-search-sessions.lookback by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
       "to": "mcp:notion.notion-update-folder",
       "confidence": "type-only",
       "basis": "scope-different",
@@ -7891,14 +8263,134 @@
     },
     {
       "from": "tool:glob",
+      "to": "tool:ask_back",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "team",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> ask_back.question by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "tool:ask_user",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "detail",
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "detail",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> ask_user.detail by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "tool:bot_recall",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "memory",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> bot_recall.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
+      "to": "tool:delegate_work",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "goal"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "goal",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "team",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> delegate_work.goal by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:glob",
       "to": "tool:mail_read",
       "confidence": "type-only",
       "basis": "scope-different",
       "scopeUnknown": true,
       "provides": [
-        "folder"
+        "folder",
+        "uid"
       ],
       "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "uid",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "external",
+          "fromArrayElement": false
+        },
         {
           "fromField": "root",
           "toField": "folder",
@@ -7911,7 +8403,7 @@
           "fromArrayElement": false
         }
       ],
-      "why": "glob.root (dir@local-dir) -> mail_read.folder by same tag (dir) but a different scope"
+      "why": "glob.incomplete (query@local) -> mail_read.uid by same tag (query) but a different scope"
     },
     {
       "from": "tool:glob",
@@ -7996,6 +8488,56 @@
         }
       ],
       "why": "glob.root (dir@local-dir) -> pwsh.workdir by same tag and scope (dir@local-dir)"
+    },
+    {
+      "from": "tool:glob",
+      "to": "tool:read_own_chat",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "group",
+        "query",
+        "scope",
+        "task",
+        "view"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "group",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "scope",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "glob.incomplete (query@local) -> read_own_chat.group by same tag (query) but a different scope"
     },
     {
       "from": "tool:glob",
@@ -8275,6 +8817,126 @@
     },
     {
       "from": "tool:grep",
+      "to": "mcp:github.search_code",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> search_code.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:github.search_commits",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> search_commits.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:github.search_issues",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> search_issues.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:github.search_pull_requests",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> search_pull_requests.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:github.search_repositories",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "repo",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> search_repositories.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
       "to": "mcp:notion.notion-create-attachment",
       "confidence": "type-only",
       "basis": "scope-different",
@@ -8323,6 +8985,366 @@
     },
     {
       "from": "tool:grep",
+      "to": "mcp:notion.notion-get-groups",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-get-groups.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-get-teams",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-get-teams.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-get-users",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-get-users.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-memory-search",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-memory-search.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-query-multiple-data-sources",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-query-multiple-data-sources.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-query-sessions",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-query-sessions.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-search",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query",
+        "query_type",
+        "sort"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "query_type",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "sort",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-search.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-search-agents",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-search-agents.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "mcp:notion.notion-search-sessions",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "lookback",
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "lookback",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "notion",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> notion-search-sessions.lookback by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "tool:ask_back",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "team",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> ask_back.question by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "tool:ask_user",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "detail",
+        "question"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "detail",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        },
+        {
+          "fromField": "incomplete",
+          "toField": "question",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "session",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> ask_user.detail by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "tool:bot_recall",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "query"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "query",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "memory",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> bot_recall.query by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
+      "to": "tool:delegate_work",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "goal"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "goal",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "team",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> delegate_work.goal by same tag (query) but a different scope"
+    },
+    {
+      "from": "tool:grep",
       "to": "tool:edit",
       "confidence": "semantic",
       "basis": "tag+scope",
@@ -8368,6 +9390,30 @@
         }
       ],
       "why": "grep.matches[].path (path@local-file) -> glob.path by same field name and type, but the tag or scope differs"
+    },
+    {
+      "from": "tool:grep",
+      "to": "tool:mail_read",
+      "confidence": "type-only",
+      "basis": "scope-different",
+      "scopeUnknown": false,
+      "provides": [
+        "uid"
+      ],
+      "mappings": [
+        {
+          "fromField": "incomplete",
+          "toField": "uid",
+          "fromType": "string",
+          "toType": "string",
+          "fromTag": "query",
+          "toTag": "query",
+          "fromScope": "local",
+          "toScope": "external",
+          "fromArrayElement": false
+        }
+      ],
+      "why": "grep.incomplete (query@local) -> mail_read.uid by same tag (query) but a different scope"
     },
     {
       "from": "tool:grep",
@@ -25590,558 +26636,6 @@
       "why": "terminal_read.text (text@session) -> terminal_send.text by same field name, type, tag and scope"
     },
     {
-      "from": "tool:todo_write",
-      "to": "mcp:github.add_comment_to_pending_review",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> add_comment_to_pending_review.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.add_issue_comment",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body",
-        "reaction"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        },
-        {
-          "fromField": "todos[].content",
-          "toField": "reaction",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> add_issue_comment.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.add_reply_to_pull_request_comment",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body",
-        "reaction"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        },
-        {
-          "fromField": "todos[].content",
-          "toField": "reaction",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> add_reply_to_pull_request_comment.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.create_or_update_file",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> create_or_update_file.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.create_pull_request",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> create_pull_request.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.issue_write",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> issue_write.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.pull_request_review_write",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> pull_request_review_write.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.update_issue_comment",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> update_issue_comment.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:github.update_pull_request",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> update_pull_request.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-create-attachment",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content",
-        "content_type"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        },
-        {
-          "fromField": "todos[].content",
-          "toField": "content_type",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-create-attachment.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-create-comment",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "markdown",
-        "selection_with_ellipsis"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "markdown",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        },
-        {
-          "fromField": "todos[].content",
-          "toField": "selection_with_ellipsis",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-create-comment.markdown by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-create-file-upload",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "content_type"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content_type",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-create-file-upload.content_type by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-create-meeting-note",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-create-meeting-note.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-create-suggested-edit",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "comment"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "comment",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-create-suggested-edit.comment by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-update-comment",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "markdown"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "markdown",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-update-comment.markdown by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "mcp:notion.notion-update-page",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> notion-update-page.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "tool:exit_plan_mode",
-      "confidence": "semantic",
-      "basis": "tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "plan"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "plan",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "session",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> exit_plan_mode.plan by same tag and scope (content@session)"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "tool:mail_draft",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "external",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> mail_draft.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "tool:mail_send",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": false,
-      "provides": [
-        "body"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "body",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "external",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> mail_send.body by same tag (content) but a different scope"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "tool:save_capability",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "team",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> save_capability.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:todo_write",
-      "to": "tool:write",
-      "confidence": "type-only",
-      "basis": "name-only",
-      "scopeUnknown": false,
-      "provides": [
-        "content"
-      ],
-      "mappings": [
-        {
-          "fromField": "todos[].content",
-          "toField": "content",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "local",
-          "fromArrayElement": true
-        }
-      ],
-      "why": "todo_write.todos[].content (content@session) -> write.content by same field name and type, but the tag or scope differs"
-    },
-    {
       "from": "tool:update_bot",
       "to": "mcp:github.list_issue_fields",
       "confidence": "type-only",
@@ -29585,234 +30079,6 @@
         }
       ],
       "why": "web_search.content (content@external) -> write.content by same field name and type, but the tag or scope differs"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "mcp:notion.notion-update-folder",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": true,
-      "provides": [
-        "folder_id"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "folder_id",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> notion-update-folder.folder_id by same tag (dir) but a different scope"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:mail_read",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": true,
-      "provides": [
-        "folder"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "folder",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> mail_read.folder by same tag (dir) but a different scope"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:mail_search",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": true,
-      "provides": [
-        "folder"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "folder",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> mail_search.folder by same tag (dir) but a different scope"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:mail_update",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": true,
-      "provides": [
-        "folder",
-        "move"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "folder",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        },
-        {
-          "fromField": "cwd",
-          "toField": "move",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> mail_update.folder by same tag (dir) but a different scope"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:pwsh",
-      "confidence": "semantic",
-      "basis": "tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "workdir"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "workdir",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "local-dir",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> pwsh.workdir by same tag and scope (dir@local-dir)"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:schedule_create",
-      "confidence": "semantic",
-      "basis": "tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "target"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "target",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "local-dir",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> schedule_create.target by same tag and scope (dir@local-dir)"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:schedule_edit",
-      "confidence": "semantic",
-      "basis": "tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "target"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "target",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "local-dir",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> schedule_edit.target by same tag and scope (dir@local-dir)"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:terminal_open",
-      "confidence": "exact",
-      "basis": "field+tag+scope",
-      "scopeUnknown": false,
-      "provides": [
-        "cwd"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "cwd",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "local-dir",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> terminal_open.cwd by same field name, type, tag and scope"
-    },
-    {
-      "from": "tool:working_directory",
-      "to": "tool:update_bot",
-      "confidence": "type-only",
-      "basis": "scope-different",
-      "scopeUnknown": true,
-      "provides": [
-        "work_dir"
-      ],
-      "mappings": [
-        {
-          "fromField": "cwd",
-          "toField": "work_dir",
-          "fromType": "string",
-          "toType": "string",
-          "fromTag": "dir",
-          "toTag": "dir",
-          "fromScope": "local-dir",
-          "toScope": "unknown",
-          "fromArrayElement": false
-        }
-      ],
-      "why": "working_directory.cwd (dir@local-dir) -> update_bot.work_dir by same tag (dir) but a different scope"
     },
     {
       "from": "tool:write",

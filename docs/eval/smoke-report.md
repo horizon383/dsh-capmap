@@ -13,10 +13,10 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 |---|---|---|
 | reachability, single-step | 2/2 | the capability exists with an input schema; there is no hop to judge |
 | reachability, multi-hop, safe | 13% (1/8) | a path exists with no waiver: exact/semantic edges, filled required fields, no destructive or irreversible target |
-| reachability, multi-hop, any waiver | 63% (5/8) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |
-| path correctness, multi-hop | 40% (2/5 reachable) | the reviewer judged the hops actually usable for the goal; single-step tasks have no hops and are excluded |
+| reachability, multi-hop, any waiver | 50% (4/8) | a path exists once --loose / --allow-incomplete / --allow-destructive are allowed |
+| path correctness, multi-hop | 25% (1/4 reachable) | the reviewer judged the hops actually usable for the goal; single-step tasks have no hops and are excluded |
 | required-field completion, safe routes | 100% (1/1 hops) | hops whose target required fields are filled or defaulted, on routes that needed no waiver |
-| required-field completion, waived routes | 17% (1/6 hops) | the same, on routes that only exist with a gate open; kept separate so it cannot flatter the safe number |
+| required-field completion, waived routes | 0% (0/4 hops) | the same, on routes that only exist with a gate open; kept separate so it cannot flatter the safe number |
 | unreachable agreement | 3/3 | "no path" tasks the reviewer agrees are genuinely not composable with today's edges |
 
 ## Tasks
@@ -31,7 +31,7 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 | 6 | sequential | read a file and write its content back to disk | reachable | allow-incomplete | 1 | 0/1 complete | wrong |
 | 7 | parallel | list a GitHub repository's issues and comment on one of them | no path | — | — | — | unreachable-agreed |
 | 8 | sequential | read a file from a GitHub repository and update it in place | no path | — | — | — | unreachable-agreed |
-| 9 | graph | find the working directory, open a terminal there, and read what it printed | reachable | allow-incomplete | 2 | 1/2 complete | correct |
+| 9 | graph | find the working directory, open a terminal there, and read what it printed | no path | — | — | — | correct |
 | 10 | graph | list background jobs and kill one of them | no path | — | — | — | unreachable-agreed |
 
 ## Paths
@@ -87,8 +87,7 @@ sanity check that the graph answers the questions it claims to answer, nothing m
 
 ### 9. find the working directory, open a terminal there, and read what it printed
 
-- `tool:working_directory` → `tool:terminal_open` [exact] sideEffects=local-write; required: filled=[] missing=[type]
-- `tool:terminal_open` → `tool:terminal_read` [exact] sideEffects=read; required: filled=[sessionId] missing=[]
+- no path in any mode
 
 **Verdict: correct** — cwd (dir@local-dir) -> terminal_open.cwd, then sessionId (id@session) -> terminal_read.sessionId. terminal_open.type has no default and is correctly reported missing, so the task needs one user constant; the route itself is right.
 
