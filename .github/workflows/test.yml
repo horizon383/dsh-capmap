@@ -14,3 +14,7 @@ jobs:
           node-version: '24'
       - name: Offline tests (no DSH, no network)
         run: npm test
+      - name: Committed graph matches a fresh build (no DSH, no network)
+        run: npm run rebuild-check
+      - name: Counts match the ledger and the graph
+        run: npm run counts -- --check

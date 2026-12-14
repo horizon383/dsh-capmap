@@ -11,6 +11,8 @@
     "test": "node test/run.mjs",
     "scan": "node tools/run-scan.mjs",
     "scan:plain": "node tools/run-scan.mjs --plain",
+    "edges": "node tools/edges.mjs",
+    "rebuild-check": "node tools/rebuild-check.mjs",
     "verify": "node bridges/verify.mjs",
     "counts": "node tools/counts.mjs",
     "eval": "node tools/eval-smoke.mjs",

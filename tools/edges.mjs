@@ -32,7 +32,10 @@ import { bridgeDeclarations, loadManifest } from '../lib/manifest.mjs'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const LEDGER = path.join(ROOT, 'capabilities.json')
-const OUT = path.join(ROOT, 'edges.json')
+// `--out <path>` exists so tools/rebuild-check.mjs can regenerate the graph
+// somewhere else and compare, instead of overwriting the file it checks.
+const outArg = process.argv.indexOf('--out')
+const OUT = outArg === -1 ? path.join(ROOT, 'edges.json') : path.resolve(process.argv[outArg + 1])
 const FORMAT = 'dsh-composition-edges/4'
 const MAX_EDGES_PER_PRODUCER = 400
 
