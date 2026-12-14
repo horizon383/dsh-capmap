@@ -19,6 +19,11 @@ chain specs, an offline runner, and recipe renderers. It was built against DSH
    with `exact` / `semantic` / `type-only` confidence, controlled semantic tags
    and namespaces. `node tools/cap.mjs compose read`, `inputs write`,
    `chain read write`.
+   **What counts as a node.** An edge starts at a capability whose output schema
+   is known and ends at one whose input schema is known; everything else stays in
+   the ledger for search and inspection. The catalogued capability count and the
+   graph's own producer/consumer counts therefore answer different questions, and
+   both are in [docs/COUNTS.md](docs/COUNTS.md).
 3. **What is missing?** `bridges/gaps.json` (from `bridges/gap-analysis.mjs`)
    ranks the transformations that would close almost-connected pairs;
    `docs/BRIDGE-GAPS.md` explains them. Numbers: `docs/COUNTS.md`. The
@@ -113,12 +118,6 @@ which is what a hand-edited file looks like.
   (auth, unreachable, protocol). Each null MCP entry carries that reason, so an
   unread schema is never presented as a missing one. See
   [docs/MCP-OUTPUT.md](docs/MCP-OUTPUT.md).
-- **The ledger is larger than the graph, and the gap is mostly MCP.** An edge
-  needs an output schema, so a capability whose schema could not be read is
-  inventory only: it appears in the counts, answers `search` and `show`, and is
-  never a producer in `edges.json`. That is the current state of every MCP tool
-  in this snapshot, which is why the published capability count and the graph's
-  coverage are two different numbers. Read `docs/COUNTS.md` for both.
 - **`type-only` edges are the majority.** They are honest but weak; `chain` does
   not use them unless `--loose`. Exact figures: [docs/COUNTS.md](docs/COUNTS.md).
 - **The executor cannot call DSH tools.** DSH tools are agent-only. The offline

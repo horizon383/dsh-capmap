@@ -26,3 +26,13 @@ test('README still states the release boundaries', () => {
   assert.match(readme, /Only DSH host capabilities are covered/)
   assert.match(readme, /docs\/COUNTS\.md/)
 })
+
+test('README defines what makes a graph node', () => {
+  // Without this definition a reader assumes every catalogued capability is in
+  // the graph, and the two published counts look like a contradiction.
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
+  assert.match(readme, /What counts as a node/)
+  assert.match(readme, /An edge starts at a capability whose output schema\s+is known/)
+  assert.match(readme, /stays in\s+the ledger for search and inspection/)
+  assert.match(readme, /answer different questions/)
+})
