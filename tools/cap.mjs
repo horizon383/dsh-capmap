@@ -415,6 +415,13 @@ if (command === 'plan') {
   }
   const search = graph()
   const plan = planGoal(search, goal)
+  // A stable enum for "why nothing was offered"; the human sentence stays in
+  // `reason`, which callers may show but must not parse.
+  const reasonCode = plan.reason
+    ? plan.starts.length || plan.ends.length
+      ? 'no_safe_path'
+      : 'no_candidates'
+    : null
   if (
     out({
       command: 'plan',
@@ -422,6 +429,10 @@ if (command === 'plan') {
       // change instead of silently reading the wrong field. See docs/INTERFACE.md.
       contract: 'capmap-plan-json/1',
       goal: plan.goal,
+      // A boolean is a promise a caller can branch on; the wording of `caveat`
+      // is not.
+      suggestion: true,
+      reasonCode,
       tokens: plan.tokens,
       reason: plan.reason,
       waived: plan.waived ?? [],

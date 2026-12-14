@@ -1,7 +1,8 @@
 /**
  * Locks the `plan --json` contract documented in docs/INTERFACE.md.
- * These assertions are the promise another agent is allowed to rely on: if one
- * of them starts failing, the contract changed and the doc must change with it.
+ * Only the promised half is asserted here: enums, ids and booleans. Scores,
+ * floats and prose stay out on purpose, so a weight change does not read as a
+ * contract break.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,6 +13,8 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.dirname(HERE)
 const CAP = path.join(ROOT, 'tools', 'cap.mjs')
+const CONFIDENCE = ['exact', 'semantic', 'type-only']
+const COVERAGE = ['complete', 'incomplete', 'unknown']
 
 function plan(goal) {
   const args = [CAP, 'plan', ...(goal === null ? [] : [goal]), '--json']
@@ -30,23 +33,20 @@ test('a matching goal returns the documented plan shape', () => {
   assert.equal(status, 0)
   assert.equal(json.contract, 'capmap-plan-json/1')
   assert.equal(json.command, 'plan')
+  assert.equal(json.suggestion, true)
+  assert.equal(json.reasonCode, null)
+  assert.equal(typeof json.goal, 'string')
 
-  for (const field of ['goal', 'tokens', 'reason', 'waived', 'weak', 'starts', 'ends', 'paths', 'caveat']) {
-    assert.ok(field in json, `missing top-level field: ${field}`)
-  }
-  assert.ok(Array.isArray(json.tokens))
   assert.ok(Array.isArray(json.paths))
   assert.ok(json.paths.length > 0 && json.paths.length <= 3, 'plans answer with one to three routes')
 
-  for (const endpoint of [...json.starts, ...json.ends]) {
-    assert.equal(typeof endpoint.id, 'string')
-    assert.equal(typeof endpoint.score, 'number')
+  // Candidate lists are allowed to be empty; their contents are not promised.
+  for (const list of [json.starts, json.ends]) {
+    assert.ok(Array.isArray(list))
+    for (const endpoint of list) assert.equal(typeof endpoint.id, 'string')
   }
 
   for (const route of json.paths) {
-    for (const field of ['from', 'to', 'hops', 'path', 'coverage']) {
-      assert.ok(field in route, `missing route field: ${field}`)
-    }
     assert.equal(typeof route.from, 'string')
     assert.equal(typeof route.to, 'string')
     assert.equal(route.hops, route.path.length)
@@ -54,26 +54,27 @@ test('a matching goal returns the documented plan shape', () => {
 
     for (const step of route.path) {
       assert.equal(typeof step.node, 'string')
-      for (const field of ['from', 'to', 'confidence', 'basis', 'mappings']) {
-        assert.ok(field in step.edge, `missing edge field: ${field}`)
-      }
-      for (const field of ['status', 'filled', 'missing', 'defaults']) {
-        assert.ok(field in step.coverage, `missing coverage field: ${field}`)
-      }
-      assert.ok(['complete', 'incomplete', 'unknown'].includes(step.coverage.status))
+      // The hop exposes exactly the three fields that are promised; the rest of
+      // the edge object belongs to the graph format, not to this contract.
+      assert.equal(typeof step.edge.from, 'string')
+      assert.equal(typeof step.edge.to, 'string')
+      assert.ok(CONFIDENCE.includes(step.edge.confidence))
+      assert.ok(COVERAGE.includes(step.coverage.status))
+      assert.ok(Array.isArray(step.coverage.missing))
     }
   }
 
-  // The caveat is part of the contract: a plan must never read as a guarantee.
-  assert.match(json.caveat, /suggestion/i)
-  assert.match(json.caveat, /not a guarantee/i)
+  // Prose is present but its wording is explicitly not part of the contract.
+  assert.equal(typeof json.caveat, 'string')
 })
 
-test('a goal nobody matches is exit 1 with a reason, not a crash', () => {
+test('a goal nobody matches is exit 1 with a reason code, not a crash', () => {
   const { status, json } = plan('xyzzy plugh frobnicate')
   assert.equal(status, 1)
+  // Exit 1 still prints a usable document: an empty plan is an answer.
   assert.equal(json.contract, 'capmap-plan-json/1')
   assert.deepEqual(json.paths, [])
+  assert.equal(json.reasonCode, 'no_candidates')
   assert.equal(typeof json.reason, 'string')
   assert.ok(json.reason.length > 0, 'an empty plan must say why it is empty')
 })

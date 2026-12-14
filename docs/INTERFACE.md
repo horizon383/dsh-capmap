@@ -1,48 +1,63 @@
 # Query contract
 
 Other agents are meant to call these commands, so the machine-readable shape is a
-commitment. This page says what a caller may rely on; the tests in
-`test/plan-json.test.mjs` fail when a promised field disappears.
+commitment. This page says what a caller may rely on; `test/plan-json.test.mjs`
+fails when a promised field disappears.
+
+The rule behind the split: **freeze enums, ids, booleans and anything the schemas
+determine. Do not freeze scores, floats or prose** — those change whenever a
+weight or a sentence changes, and a caller that branches on them is a caller we
+have trapped.
 
 ## `node tools/cap.mjs plan "<goal>" --json`
 
 Answers "which tools could do this, and how would they chain". Rule-based: keyword
 scoring plus a graph search. It never calls a model and never runs anything.
 
-Stable (relied on by tests):
+### Promised
 
 | field | type | meaning |
 |---|---|---|
-| `contract` | string | `"capmap-plan-json/1"`; bump the version when a documented field changes meaning or disappears |
-| `command` | string | always `"plan"` |
+| `contract` | `"capmap-plan-json/1"` | bumped when a promised field changes meaning or disappears |
+| `command` | `"plan"` | always |
 | `goal` | string | the goal as parsed |
-| `tokens` | string[] | the words the scorer used |
-| `reason` | string \| null | why no route was offered, when `paths` is empty |
-| `waived` | array | routes that exist only with a waiver (`--allow-incomplete` / `--loose` / `--allow-destructive`) |
-| `weak` | boolean | true when no candidate pair names both ends exactly |
-| `starts` / `ends` | array of `{ id, score }` | scored candidate endpoints |
-| `paths` | array | at most three routes, best first |
-| `paths[].from` / `.to` | capability id | endpoint ids |
-| `paths[].hops` | number | edge count |
+| `suggestion` | `true` | always true: a plan is advice, never a guarantee |
+| `reasonCode` | `null` \| `"no_candidates"` \| `"no_safe_path"` | why no route was offered; `null` when `paths` is non-empty |
+| `paths` | array (0..3, best first) | the routes |
+| `paths[].from` / `.to` | capability id | endpoints |
+| `paths[].hops` | integer | edge count, equals `paths[].path.length` |
 | `paths[].path[].node` | capability id | the node the hop starts from |
-| `paths[].path[].edge` | object | the edge, with `from`, `to`, `confidence`, `basis`, `provides`, `mappings`, `why` |
-| `paths[].path[].coverage` | object | `status`, `filled`, `missing`, `defaults` for the target's required inputs |
-| `caveat` | string | always states that a plan is a suggestion, not a guarantee |
+| `paths[].path[].edge.from` / `.to` / `.confidence` | id, id, `exact`\|`semantic`\|`type-only` | the hop itself |
+| `paths[].path[].coverage.status` | `complete` \| `incomplete` \| `unknown` | do this target's required inputs get filled from the edges so far |
+| `paths[].path[].coverage.missing` | string[] | required fields still unfilled (empty when `complete`) |
 
-Versioned but not promised to stay still: `score`, `coverage` (0..1 keyword
-coverage of the goal), `quality`, `weakestEdge`, `problem`. They are heuristics:
-a caller may display them, should not branch on exact values, and should never
-treat a high `coverage` as proof that a route is usable. `paths` being empty is a
-normal answer, not an error.
+### Visible but not promised
 
-Exit codes: `0` route(s) offered, `1` nothing found (`reason` explains),
-`2` bad usage or an unreadable ledger.
+`paths[].score`, `paths[].coverage` (0..1 keyword coverage), `paths[].quality`,
+`paths[].weakestEdge`, `tokens`, `starts`, `ends`, `reason`, `caveat`, `waived`,
+and everything else inside `paths[].path[].edge` (`basis`, `mappings`, `provides`,
+`why` — that is the `dsh-composition-edges` internal shape, not this contract).
+
+A caller may display these and may branch on their *presence*, not on their
+values: a high keyword coverage is not evidence that a route is usable, and the
+wording of `reason`/`caveat` may change in any release.
+
+### Exit codes
+
+`0` routes offered · `1` no route found (`reasonCode` says why; stdout is still
+valid JSON) · `2` bad usage or an unreadable ledger.
+
+Exit 1 is deliberately *not* "the command failed": an empty plan is a normal
+answer. A caller should parse stdout whenever it is JSON, and treat the code as a
+classification.
 
 ## Ledger and graph versions
 
 `capabilities.json` carries a `format` and a content-addressed `contentHash`
 (sha256 over the id-sorted entries, no timestamps). `edges.json` carries
 `format`, `from.sha256` (the ledger bytes it was built from) and
-`stats.byConfidence`. `npm run rebuild-check` verifies that the committed graph is
-exactly what the current ledger produces; it proves the graph is not stale, not
-that the edge rules are right.
+`stats.byConfidence`. `npm run rebuild-check` rebuilds the graph in a clean room —
+a temp directory holding only `tools/`, `lib/`, `capabilities.json` and
+`capmap.manifest.json` — and fails unless the bytes match the committed file. It
+proves the graph is not stale and depends on no hidden input; it does not prove
+the edge *rules* are right, because both sides run the same rules.
