@@ -1,0 +1,737 @@
+#!/usr/bin/env node
+/**
+ * Capture raw/tools.json from the installed DSH packages and the profile
+ * packages, by statically reading their `defineTool({...})` calls.
+ *
+ * Why static: the original snapshot came from a live
+ * `cordis_inspect_query host/Tool.listTools`, which is only available inside
+ * a running agent. This script reads the same definitions from the packages
+ * themselves. It resolves literal, constant and imported names (including
+ * `for (const [...] of [...])` registrations such as attach_capability and
+ * detach_capability), and evaluates description/parameters expressions when
+ * they are static. Anything that depends on runtime plugin configuration
+ * (`config`, `caps`, `sandbox`, ...) is reported; if the same tool existed in
+ * the previous snapshot, its description/parameters are carried over from
+ * there, otherwise the field is left null.
+ *
+ * MCP tools (`mcp__server__tool`) are connector-provided, not installed
+ * package definitions. They cannot be discovered statically; the previous
+ * snapshot's mcp__ entries are carried forward unchanged.
+ *
+ * Run with the asar-aware Node runtime:
+ *   $env:ELECTRON_RUN_AS_NODE=1
+ *   & $env:DSH_NODE_EXECUTABLE tools/capture-raw.mjs
+ *
+ * Options: --install <dir> --profile <dir> --out <file> --no-fallback
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { normalizeSchema } from '../lib/schema.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const REPO = path.resolve(HERE, '..')
+
+function arg(name, fallback) {
+  const args = process.argv.slice(2)
+  const i = args.indexOf(`--${name}`)
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback
+}
+
+const installDir = arg('install', process.env.DSH_INSTALL_DIR ?? '')
+const profileDir = arg('profile', process.env.DSH_PROFILE_DIR ?? '')
+const outFile = path.resolve(REPO, arg('out', 'raw/tools.json'))
+const noFallback = process.argv.includes('--no-fallback')
+
+if (!installDir || !profileDir) {
+  console.error('capture-raw: set DSH_INSTALL_DIR and DSH_PROFILE_DIR (or --install/--profile)')
+  process.exit(2)
+}
+
+const readJson = (p) => {
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'))
+  } catch {
+    return null
+  }
+}
+const exists = (p) => {
+  try {
+    return fs.existsSync(p)
+  } catch {
+    return false
+  }
+}
+
+const installPkg = readJson(path.join(installDir, 'package.json'))
+if (!installPkg?.version) {
+  console.error(`capture-raw: cannot read the DSH version from ${installDir}/package.json`)
+  process.exit(2)
+}
+
+// ---------------------------------------------------------------------------
+// acorn: already shipped inside the DSH node_modules tree. We prefer the
+// install copy, then the profile copy. Parsing source is a read-only step.
+// ---------------------------------------------------------------------------
+function loadAcorn() {
+  const candidates = [
+    path.join(path.dirname(path.dirname(installDir)), 'acorn'),
+    path.join(profileDir, 'node_modules', 'acorn'),
+  ]
+  const require = createRequire(import.meta.url)
+  for (const dir of candidates) {
+    if (!exists(path.join(dir, 'package.json'))) continue
+    try {
+      return require(path.join(dir, 'dist', 'acorn.js'))
+    } catch {
+      // try next
+    }
+  }
+  return null
+}
+const acorn = loadAcorn()
+if (!acorn) {
+  console.error('capture-raw: acorn was not found next to the DSH install or in the profile; cannot parse package source')
+  process.exit(2)
+}
+
+// ---------------------------------------------------------------------------
+// Candidate packages: installed @deepseek-ai packages that depend on the tool
+// runtime (dsh-tools / plugin-manager), plus every direct profile dependency.
+// ---------------------------------------------------------------------------
+const scopeRoot = path.dirname(installDir)
+const packages = []
+function addPackage(dir) {
+  const manifest = readJson(path.join(dir, 'package.json'))
+  if (!manifest) return
+  if (packages.some((p) => p.dir === dir)) return
+  packages.push({ dir, manifest })
+}
+for (const entry of fs.readdirSync(scopeRoot, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue
+  const dir = path.join(scopeRoot, entry.name)
+  const manifest = readJson(path.join(dir, 'package.json'))
+  if (!manifest) continue
+  const deps = { ...(manifest.dependencies ?? {}), ...(manifest.peerDependencies ?? {}) }
+  if (deps['@deepseek-ai/dsh-tools'] || deps['@deepseek-ai/dsh-plugin-manager']) addPackage(dir)
+}
+const profileManifest = readJson(path.join(profileDir, 'package.json'))
+for (const dep of Object.keys(profileManifest?.dependencies ?? {})) {
+  const dir = path.join(profileDir, 'node_modules', ...dep.split('/'))
+  addPackage(dir)
+}
+packages.sort((a, b) => a.manifest.name.localeCompare(b.manifest.name))
+
+// Packages named by the profile's bundle patches (or its direct dependencies)
+// are the ones actually mounted; when two installed packages define the same
+// tool name (pwsh vs pwsh-persistent, bash vs bash-persistent), prefer the
+// mounted one so the static catalogue matches this host.
+function resolvePkgDir(name) {
+  const base = name.startsWith('@')
+    ? name.split('/').slice(0, 2).join('/')
+    : name.split('/')[0]
+  const candidates = [path.join(profileDir, 'node_modules', ...base.split('/'))]
+  if (base.startsWith('@deepseek-ai/')) candidates.push(path.join(path.dirname(installDir), base.slice('@deepseek-ai/'.length)))
+  else candidates.push(path.join(path.dirname(installDir), base))
+  for (const dir of candidates) if (exists(path.join(dir, 'package.json'))) return dir
+  return null
+}
+const mountedBases = new Set()
+function collectPatchNames(text) {
+  for (const m of text.matchAll(/(?:^|\s)name:\s*['"]?([@\w./-]+)['"]?/g)) {
+    const n = m[1]
+    if (n.startsWith('.') || n.startsWith('/') || n === 'cordis') continue
+    mountedBases.add(n)
+    mountedBases.add(n.startsWith('@') ? n.split('/').slice(0, 2).join('/') : n.split('/')[0])
+  }
+}
+for (const dep of Object.keys(profileManifest?.dependencies ?? {})) mountedBases.add(dep)
+for (const bundle of profileManifest?.dsh?.profile?.bundles ?? []) {
+  mountedBases.add(bundle)
+  const dir = resolvePkgDir(bundle)
+  if (!dir) continue
+  const patch = path.join(dir, 'cordis.patch.yml')
+  if (exists(patch)) collectPatchNames(fs.readFileSync(patch, 'utf8'))
+}
+const profilePatch = path.join(profileDir, 'cordis.patch.yml')
+if (exists(profilePatch)) collectPatchNames(fs.readFileSync(profilePatch, 'utf8'))
+function isMounted(pkgName) {
+  if (!pkgName) return false
+  return mountedBases.has(pkgName)
+}
+
+function jsFiles(root, out = [], depth = 0) {
+  if (depth > 4) return out
+  let entries
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true })
+  } catch {
+    return out
+  }
+  for (const entry of entries) {
+    const p = path.join(root, entry.name)
+    if (entry.isDirectory()) {
+      if (!['node_modules', '.git', 'dist', 'locale', 'assets'].includes(entry.name)) jsFiles(p, out, depth + 1)
+    } else if (/\.(js|mjs|cjs)$/.test(entry.name)) out.push(p)
+  }
+  return out
+}
+
+// ---------------------------------------------------------------------------
+// Module state cache: parsed AST and top-level bindings per file.
+// ---------------------------------------------------------------------------
+const moduleCache = new Map()
+function loadModule(file) {
+  if (moduleCache.has(file)) return moduleCache.get(file)
+  const source = fs.readFileSync(file, 'utf8')
+  let ast
+  for (const sourceType of ['module', 'script']) {
+    try {
+      ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType, allowHashBang: true })
+      break
+    } catch {
+      ast = null
+    }
+  }
+  const state = { file, source, ast, imports: new Map(), top: null }
+  moduleCache.set(file, state)
+  if (!ast) return state
+  const scope = new Scope(null, file)
+  collectScopeBindings(ast.body, scope)
+  for (const stmt of ast.body) {
+    if (stmt.type === 'ImportDeclaration') {
+      for (const spec of stmt.specifiers) {
+        if (spec.type === 'ImportSpecifier') {
+          state.imports.set(spec.local.name, {
+            from: stmt.source.value,
+            imported: spec.imported.name ?? spec.imported.value,
+          })
+        } else if (spec.type === 'ImportDefaultSpecifier') {
+          state.imports.set(spec.local.name, { from: stmt.source.value, imported: 'default' })
+        } else if (spec.type === 'ImportNamespaceSpecifier') {
+          state.imports.set(spec.local.name, { from: stmt.source.value, imported: '*' })
+        }
+      }
+    }
+  }
+  state.top = scope
+  return state
+}
+
+function resolveModuleFile(fromFile, spec) {
+  let base
+  if (spec.startsWith('.')) {
+    base = path.resolve(path.dirname(fromFile), spec)
+  } else {
+    const parts = spec.split('/')
+    const pkgName = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
+    const sub = spec.slice(pkgName.length + 1)
+    const dirs = [path.join(profileDir, 'node_modules', ...pkgName.split('/')), path.join(path.dirname(path.dirname(installDir)), ...pkgName.split('/'))]
+    for (const dir of dirs) {
+      const manifest = readJson(path.join(dir, 'package.json'))
+      if (!manifest) continue
+      if (sub) {
+        base = path.join(dir, sub)
+      } else {
+        const main = manifest.module ?? manifest.main ?? 'index.js'
+        base = path.join(dir, main)
+      }
+      const found = resolveCandidate(base)
+      if (found) return found
+      for (const guess of ['lib/index.js', 'dist/index.js', 'index.js', 'src/index.js']) {
+        const f = path.join(dir, guess)
+        if (exists(f)) return f
+      }
+    }
+    return null
+  }
+  return resolveCandidate(base)
+}
+function resolveCandidate(base) {
+  const candidates = [base, `${base}.js`, `${base}.mjs`, `${base}.cjs`, path.join(base, 'index.js'), path.join(base, 'index.mjs')]
+  for (const c of candidates) if (exists(c) && fs.statSync(c).isFile()) return c
+  return null
+}
+
+// ---------------------------------------------------------------------------
+// Lexical scopes and tiny static evaluator.
+// ---------------------------------------------------------------------------
+class Scope {
+  constructor(parent, file) {
+    this.parent = parent
+    this.file = file
+    this.vars = new Map()
+  }
+  define(name, binding) {
+    if (!this.vars.has(name)) this.vars.set(name, binding)
+  }
+  lookup(name) {
+    if (this.vars.has(name)) return { binding: this.vars.get(name), scope: this }
+    return this.parent ? this.parent.lookup(name) : null
+  }
+}
+
+function collectScopeBindings(statements, scope) {
+  for (const stmt of statements) {
+    if (stmt.type === 'ExportNamedDeclaration' && stmt.declaration) collectScopeBindings([stmt.declaration], scope)
+    else if (stmt.type === 'FunctionDeclaration' && stmt.id) scope.define(stmt.id.name, { kind: 'fn', node: stmt })
+    else if (stmt.type === 'VariableDeclaration') {
+      for (const decl of stmt.declarations) {
+        if (decl.id.type === 'Identifier' && decl.init) scope.define(decl.id.name, { kind: 'expr', node: decl.init })
+        else if (decl.id.type === 'Identifier') scope.define(decl.id.name, { kind: 'value', value: undefined })
+      }
+    }
+  }
+}
+
+function bindPattern(pattern, value, scope) {
+  if (!pattern) return
+  if (pattern.type === 'Identifier') scope.define(pattern.name, { kind: 'value', value })
+  else if (pattern.type === 'ArrayPattern') {
+    pattern.elements.forEach((el, i) => {
+      if (!el) return
+      if (el.type === 'RestElement') bindPattern(el.argument, Array.isArray(value) ? value.slice(i) : undefined, scope)
+      else bindPattern(el, Array.isArray(value) ? value[i] : undefined, scope)
+    })
+  } else if (pattern.type === 'ObjectPattern') {
+    for (const prop of pattern.properties) {
+      if (prop.type === 'RestElement') {
+        const { [prop.argument?.name]: _drop, ...rest } = value ?? {}
+        bindPattern(prop.argument, rest, scope)
+      } else {
+        const key = prop.key?.name ?? prop.key?.value
+        bindPattern(prop.value, value == null ? undefined : value[key], scope)
+      }
+    }
+  }
+}
+
+let lenientSpreads = false
+
+function evalExpr(node, scope, seen = new Set()) {
+  if (!node) return { error: 'missing expression' }
+  if (seen.has(node)) return { error: 'cycle' }
+  seen.add(node)
+  const done = (r) => {
+    seen.delete(node)
+    return r
+  }
+  try {
+    switch (node.type) {
+      case 'Literal':
+        return done(node.regex ? { error: 'regex literal' } : { value: node.value })
+      case 'TemplateLiteral': {
+        let text = ''
+        for (let i = 0; i < node.quasis.length; i++) {
+          text += node.quasis[i].value.cooked ?? node.quasis[i].value.raw
+          if (i < node.expressions.length) {
+            const r = evalExpr(node.expressions[i], scope, seen)
+            if ('error' in r) return done(r)
+            text += String(r.value)
+          }
+        }
+        return done({ value: text })
+      }
+      case 'ArrayExpression': {
+        const out = []
+        for (const el of node.elements) {
+          if (!el) {
+            out.push(undefined)
+            continue
+          }
+          if (el.type === 'SpreadElement') {
+            const r = evalExpr(el.argument, scope, seen)
+            if ('error' in r) return done(r)
+            if (Array.isArray(r.value)) out.push(...r.value)
+            else if (typeof r.value === 'string') out.push(...r.value)
+            else return done({ error: 'spread of non-iterable' })
+          } else {
+            const r = evalExpr(el, scope, seen)
+            if ('error' in r) return done(r)
+            out.push(r.value)
+          }
+        }
+        return done({ value: out })
+      }
+      case 'ObjectExpression': {
+        const out = {}
+        for (const prop of node.properties) {
+          if (prop.type === 'SpreadElement') {
+            const r = evalExpr(prop.argument, scope, seen)
+            if ('error' in r) {
+              if (lenientSpreads) continue
+              return done(r)
+            }
+            if (r.value && typeof r.value === 'object') Object.assign(out, r.value)
+            continue
+          }
+          if (prop.type !== 'Property' || prop.kind !== 'init') return done({ error: 'unsupported object member' })
+          let key
+          if (prop.computed) {
+            const k = evalExpr(prop.key, scope, seen)
+            if ('error' in k) return done(k)
+            key = String(k.value)
+          } else key = prop.key.name ?? prop.key.value
+          const value = evalExpr(prop.value, scope, seen)
+          if ('error' in value) return done({ error: `${key}: ${value.error}` })
+          out[key] = value.value
+        }
+        return done({ value: out })
+      }
+      case 'Identifier': {
+        const hit = scope.lookup(node.name)
+        if (hit) {
+          const b = hit.binding
+          if (b.kind === 'value') return done({ value: b.value })
+          if (b.kind === 'expr') return done(evalExpr(b.node, hit.scope, seen))
+          if (b.kind === 'fn') return done({ value: { __fn: true, node: b.node, scope: hit.scope } })
+          if (b.kind === 'builtin') return done({ value: b.value })
+        }
+        const state = loadModule(scope.file)
+        const imp = state.imports?.get(node.name)
+        if (imp) return done(resolveImport(scope.file, imp))
+        if (node.name === 'undefined') return done({ value: undefined })
+        return done({ error: `${node.name} is not statically resolvable` })
+      }
+      case 'MemberExpression': {
+        const obj = evalExpr(node.object, scope, seen)
+        if ('error' in obj) return done(obj)
+        let key
+        if (node.computed) {
+          const k = evalExpr(node.property, scope, seen)
+          if ('error' in k) return done(k)
+          key = k.value
+        } else key = node.property.name
+        if (obj.value == null) return done({ error: `member ${String(key)} of null/undefined` })
+        return done({ value: obj.value[key] })
+      }
+      case 'UnaryExpression': {
+        const r = evalExpr(node.argument, scope, seen)
+        if ('error' in r) return done(r)
+        if (node.operator === '!') return done({ value: !r.value })
+        if (node.operator === '-') return done({ value: -r.value })
+        if (node.operator === '+') return done({ value: +r.value })
+        if (node.operator === 'void') return done({ value: undefined })
+        if (node.operator === 'typeof') return done({ value: typeof r.value })
+        return done({ error: `operator ${node.operator}` })
+      }
+      case 'BinaryExpression': {
+        const l = evalExpr(node.left, scope, seen)
+        if ('error' in l) return done(l)
+        const r = evalExpr(node.right, scope, seen)
+        if ('error' in r) return done(r)
+        const a = l.value
+        const b = r.value
+        switch (node.operator) {
+          case '+': return done({ value: a + b })
+          case '-': return done({ value: a - b })
+          case '*': return done({ value: a * b })
+          case '/': return done({ value: a / b })
+          case '%': return done({ value: a % b })
+          case '===': return done({ value: a === b })
+          case '!==': return done({ value: a !== b })
+          case '==': return done({ value: a == b })
+          case '!=': return done({ value: a != b })
+          case '>': return done({ value: a > b })
+          case '<': return done({ value: a < b })
+          case '>=': return done({ value: a >= b })
+          case '<=': return done({ value: a <= b })
+          case '??': return done({ value: a ?? b })
+          default: return done({ error: `operator ${node.operator}` })
+        }
+      }
+      case 'LogicalExpression': {
+        const l = evalExpr(node.left, scope, seen)
+        if ('error' in l) return done(l)
+        if (node.operator === '&&') return done(l.value ? evalExpr(node.right, scope, seen) : l)
+        if (node.operator === '||') return done(l.value ? l : evalExpr(node.right, scope, seen))
+        if (node.operator === '??') return done(l.value != null ? l : evalExpr(node.right, scope, seen))
+        return done({ error: `operator ${node.operator}` })
+      }
+      case 'ConditionalExpression': {
+        const t = evalExpr(node.test, scope, seen)
+        if ('error' in t) return done(t)
+        return done(evalExpr(t.value ? node.consequent : node.alternate, scope, seen))
+      }
+      case 'CallExpression': {
+        const fn = evalExpr(node.callee, scope, seen)
+        if ('error' in fn) return done(fn)
+        const args = []
+        for (const a of node.arguments) {
+          if (a.type === 'SpreadElement') return done({ error: 'call spread' })
+          const r = evalExpr(a, scope, seen)
+          if ('error' in r) return done(r)
+          args.push(r.value)
+        }
+        if (fn.value && fn.value.__fn) return done(callFunction(fn.value.node, fn.value.scope, args))
+        if (typeof fn.value === 'function') {
+          try {
+            return done({ value: fn.value.apply(null, args) })
+          } catch (err) {
+            return done({ error: String(err?.message ?? err).slice(0, 60) })
+          }
+        }
+        return done({ error: 'call of non-function' })
+      }
+      case 'NewExpression':
+        return done({ error: 'new expression' })
+      default:
+        return done({ error: `unsupported ${node.type}` })
+    }
+  } catch (err) {
+    return done({ error: String(err?.message ?? err).slice(0, 60) })
+  }
+}
+
+function callFunction(node, closureScope, args) {
+  const callScope = new Scope(closureScope, closureScope.file)
+  if (node.params) {
+    node.params.forEach((p, i) => bindPattern(p, args[i], callScope))
+  }
+  if (!node.body) return { error: 'no function body' }
+  if (node.body.type !== 'BlockStatement') return evalExpr(node.body, callScope)
+  const stmts = node.body.body
+  for (const stmt of stmts) {
+    if (stmt.type === 'VariableDeclaration') {
+      for (const decl of stmt.declarations) {
+        if (decl.id.type === 'Identifier') {
+          const r = decl.init ? evalExpr(decl.init, callScope) : { value: undefined }
+          if ('error' in r) return r
+          callScope.define(decl.id.name, { kind: 'value', value: r.value })
+        }
+      }
+    } else if (stmt.type === 'ReturnStatement') {
+      return evalExpr(stmt.argument, callScope)
+    }
+  }
+  return { error: 'no static return' }
+}
+
+function resolveImport(fromFile, imp) {
+  const target = resolveModuleFile(fromFile, imp.from)
+  if (!target) return { error: `cannot resolve module ${imp.from}` }
+  const mod = loadModule(target)
+  if (!mod.ast) return { error: `cannot parse ${path.basename(target)}` }
+  if (imp.imported === '*') return { value: { __namespace: true } }
+  const b = mod.top.lookup(imp.imported)
+  if (!b) return { error: `${imp.imported} not exported by ${imp.from}` }
+  const binding = b.binding
+  if (binding.kind === 'value') return { value: binding.value }
+  if (binding.kind === 'expr') return evalExpr(binding.node, b.scope)
+  if (binding.kind === 'fn') return { value: { __fn: true, node: binding.node, scope: b.scope } }
+  return { error: `${imp.imported} not static` }
+}
+
+// ---------------------------------------------------------------------------
+// Find `defineTool({...})` expressions and evaluate their top-level fields.
+// ---------------------------------------------------------------------------
+const definitions = []
+function walk(node, scope, ancestors) {
+  if (!node || typeof node !== 'object') return
+  const nextAncestors = ancestors
+  switch (node.type) {
+    case 'Program': {
+      const inner = new Scope(scope, scope.file)
+      collectScopeBindings(node.body, inner)
+      for (const stmt of node.body) walk(stmt, inner, nextAncestors)
+      return
+    }
+    case 'BlockStatement': {
+      const inner = new Scope(scope, scope.file)
+      collectScopeBindings(node.body, inner)
+      for (const stmt of node.body) walk(stmt, inner, nextAncestors)
+      return
+    }
+    case 'FunctionDeclaration':
+    case 'FunctionExpression':
+    case 'ArrowFunctionExpression': {
+      if (node.id?.name && node.type === 'FunctionDeclaration') {
+        // already bound by collectScopeBindings
+      }
+      const inner = new Scope(scope, scope.file)
+      for (const param of node.params ?? []) {
+        if (param.type === 'Identifier') inner.define(param.name, { kind: 'value', value: undefined })
+      }
+      if (node.body?.type === 'BlockStatement') {
+        collectScopeBindings(node.body.body, inner)
+        for (const stmt of node.body.body) walk(stmt, inner, nextAncestors)
+      } else walk(node.body, inner, nextAncestors)
+      return
+    }
+    case 'ForOfStatement': {
+      const iter = evalExpr(node.right, scope)
+      const leftPattern =
+        node.left?.type === 'VariableDeclaration'
+          ? node.left.declarations[0]?.id
+          : node.left
+      if (!('error' in iter) && Array.isArray(iter.value)) {
+        iter.value.forEach((item) => {
+          const inner = new Scope(scope, scope.file)
+          bindPattern(leftPattern, item, inner)
+          if (node.body.type === 'BlockStatement') {
+            const blockScope = new Scope(inner, scope.file)
+            collectScopeBindings(node.body.body, blockScope)
+            for (const stmt of node.body.body) walk(stmt, blockScope, nextAncestors)
+          } else walk(node.body, inner, nextAncestors)
+        })
+      } else {
+        const inner = new Scope(scope, scope.file)
+        bindPattern(leftPattern, undefined, inner)
+        walk(node.body, inner, nextAncestors)
+      }
+      return
+    }
+    case 'CallExpression': {
+      const calleeName =
+        node.callee?.type === 'Identifier'
+          ? node.callee.name
+          : node.callee?.type === 'MemberExpression' && !node.callee.computed
+            ? node.callee.property.name
+            : null
+      if (calleeName === 'defineTool' && node.arguments[0]?.type === 'ObjectExpression') {
+        captureDefinition(node.arguments[0], scope, node)
+        return
+      }
+      break
+    }
+  }
+  for (const key of Object.keys(node)) {
+    if (key === 'type' || key === 'start' || key === 'end' || key === 'loc' || key === 'range') continue
+    const child = node[key]
+    if (Array.isArray(child)) {
+      for (const item of child) if (item && typeof item.type === 'string') walk(item, scope, nextAncestors)
+    } else if (child && typeof child.type === 'string') walk(child, scope, nextAncestors)
+  }
+}
+
+function propertyOf(obj, name) {
+  for (const prop of obj.properties) {
+    if (prop.type !== 'Property' || prop.kind !== 'init') continue
+    if (prop.computed) continue
+    const key = prop.key.name ?? prop.key.value
+    if (key === name) return prop
+  }
+  return null
+}
+
+function captureDefinition(obj, scope, callNode) {
+  const nameProp = propertyOf(obj, 'name')
+  const descProp = propertyOf(obj, 'description')
+  const parProp = propertyOf(obj, 'parameters')
+  if (!nameProp) return
+  const nameVal = evalExpr(nameProp.value, scope)
+  if (nameVal.error || typeof nameVal.value !== 'string') return
+  let description = null
+  if (descProp) {
+    const r = evalExpr(descProp.value, scope)
+    if (!r.error && typeof r.value === 'string') description = r.value
+  }
+  let parameters = null
+  let paramsLenient = false
+  if (parProp) {
+    let r = evalExpr(parProp.value, scope)
+    if (r.error) {
+      lenientSpreads = true
+      try {
+        r = evalExpr(parProp.value, scope)
+      } finally {
+        lenientSpreads = false
+      }
+      if (!r.error) paramsLenient = true
+    }
+    if (!r.error && r.value && typeof r.value === 'object' && !Array.isArray(r.value)) {
+      parameters = normalizeSchema({ type: 'object', properties: r.value })
+    }
+  }
+  definitions.push({
+    name: nameVal.value,
+    description,
+    parameters,
+    paramsLenient,
+    package: scopePackage(scope.file),
+    file: path.relative(REPO, scope.file).replace(/\\/g, '/'),
+  })
+}
+function scopePackage(file) {
+  const p = packages.find((pkg) => file.startsWith(pkg.dir + path.sep))
+  return p?.manifest.name ?? null
+}
+
+// Walk every file once. `defineTool` bodies can contain nested function
+// expressions (execute, render); those are walked too, harmless.
+const parsedFiles = []
+for (const pkg of packages) {
+  for (const file of jsFiles(pkg.dir)) {
+    let state
+    try {
+      state = loadModule(file)
+    } catch {
+      continue
+    }
+    if (!state.ast) continue
+    if (!state.source.includes('defineTool(')) continue
+    parsedFiles.push(file)
+    walk(state.ast, state.top, [])
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Merge, dedupe, fall back to the previous snapshot for runtime-configured
+// fields, and carry MCP entries forward.
+// ---------------------------------------------------------------------------
+const previous = readJson(outFile)
+const previousTools = new Map((previous?.tools ?? []).map((t) => [t.name, t]))
+const fallback = { description: 0, parameters: 0 }
+const unresolved = []
+const byName = new Map()
+for (const def of definitions) {
+  const prev = previousTools.get(def.name)
+  if (!def.description && prev && typeof prev.description === 'string') {
+    def.description = prev.description
+    fallback.description++
+  }
+  if ((!def.parameters || def.paramsLenient) && prev && prev.parameters) {
+    def.parameters = prev.parameters
+    fallback.parameters++
+  }
+  if (!def.description || !def.parameters) unresolved.push(def)
+  const existing = byName.get(def.name)
+  if (!existing) byName.set(def.name, def)
+  else {
+    const score = (d) => (isMounted(d.package) ? 100 : 0) + (d.description ? 2 : 0) + (d.parameters ? 1 : 0)
+    if (score(def) > score(existing)) byName.set(def.name, def)
+    else if (score(def) === score(existing) && def.file < existing.file) byName.set(def.name, def)
+  }
+}
+
+const mcp = (previous?.tools ?? []).filter((t) => /^mcp__/.test(t.name))
+const plainTools = [...byName.values()]
+  .map((d) => ({ name: d.name, description: d.description, parameters: d.parameters }))
+  .sort((a, b) => a.name.localeCompare(b.name))
+const tools = [...plainTools, ...mcp].sort((a, b) => a.name.localeCompare(b.name))
+
+const out = {
+  source:
+    'tools/capture-raw.mjs: static defineTool scan of installed DSH and profile packages' +
+    (mcp.length ? '; mcp__ entries carried from the previous snapshot (connector-provided)' : ''),
+  harnessVersion: installPkg.version,
+  capturedFormat: 1,
+  count: tools.length,
+  tools,
+}
+fs.mkdirSync(path.dirname(outFile), { recursive: true })
+fs.writeFileSync(outFile, JSON.stringify(out, null, 2) + '\n')
+
+console.log(`capture-raw: harness ${installPkg.version}`)
+console.log(`capture-raw: scanned ${parsedFiles.length} files in ${packages.length} packages`)
+console.log(`capture-raw: ${definitions.length} defineTool definitions, ${byName.size} unique plain tools`)
+console.log(`capture-raw: ${mcp.length} mcp__ entries carried over`)
+if (fallback.description || fallback.parameters) {
+  console.log(`capture-raw: carried fields from the previous snapshot: ${fallback.description} description(s), ${fallback.parameters} parameter schema(s)`)
+}
+if (unresolved.length) {
+  const names = [...new Set(unresolved.map((d) => `${d.name}${d.description ? '' : ' (no description)'}${d.parameters ? '' : ' (no parameters)'}`))]
+  console.log(`capture-raw: ${names.length} definitions with an unresolved field: ${names.slice(0, 20).join(', ')}${names.length > 20 ? ', ...' : ''}`)
+}
+console.log(`capture-raw: wrote ${path.relative(REPO, outFile).replace(/\\/g, '/')} (${tools.length} tools)`)

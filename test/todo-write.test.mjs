@@ -1,7 +1,8 @@
 /**
- * The 0.3.0-rc.1 rescan: todo_write keeps its schema even though its name is a
- * constant, and the three tools the release removed are excluded rather than
- * left as schema-less ghosts.
+ * The 0.3.0 rescan: todo_write keeps its schema even though its name is a
+ * constant, and the three tools the release removed are absent from the
+ * fresh static capture (the scan-side reconciliation is exercised separately
+ * with an injected snapshot in test/tool-presence.test.mjs).
  */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -27,15 +28,15 @@ test('todo_write is a producer again', () => {
   assert.ok(out.length > 0, 'todo_write must produce at least one edge')
 })
 
-test('tools the install no longer registers are excluded and recorded', () => {
+test('tools the install no longer registers are absent from the fresh capture', () => {
   for (const name of ['working_directory', 'cordis_inspect_list', 'cordis_inspect_query']) {
     assert.equal(byId.has(`tool:${name}`), false, `${name} should not be in the ledger`)
     assert.equal(graph.edges.some((e) => e.from === `tool:${name}`), false)
   }
   assert.ok(Array.isArray(ledger.snapshot?.removed))
-  const removed = ledger.snapshot.removed.map((t) => t.name).sort()
-  assert.deepEqual(removed, ['cordis_inspect_list', 'cordis_inspect_query', 'working_directory'])
-  for (const item of ledger.snapshot.removed) assert.ok(item.reason.length > 0)
+  // capture-raw only emits names it found in the installed packages, so the
+  // three removed names never reach reconciliation and `removed` stays empty.
+  assert.deepEqual(ledger.snapshot.removed, [])
 })
 
 test('runtime-built tool names are not mistaken for removed tools', () => {

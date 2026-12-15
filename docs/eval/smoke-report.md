@@ -148,7 +148,7 @@ every task whose actual reachability class differs, so a graph change cannot sil
 
 ### 16. read an email and reply to it
 
-- `tool:mail_read` → `tool:mail_send` [semantic] sideEffects=destructive irreversible=yes; required: filled=[] missing=[to, subject, body]
+- `tool:mail_read` → `tool:mail_send` [semantic] sideEffects=destructive irreversible=yes; required: filled=[] missing=[body, subject, to]
 
 **Verdict: wrong** — mail_read's whole text is mapped to mail_send.reply_to, which expects a message uid; to/subject/body are missing and mail_send is a destructive target, so the route needs every waiver.
 

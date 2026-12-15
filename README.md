@@ -76,7 +76,7 @@ How well the map answers those questions is measured, not asserted: see
 | `bridges/` | `join-lines`, `text-to-file-content`, `path-scope-map`, gap analysis, tests |
 | `chains/` | chain specs (`dsh-chain-spec/1`) and fixtures; see `docs/SPEC.md` |
 | `recipes/` | rendered agent recipes for the non-offline chains |
-| `tools/` | `run-spec.mjs`, `render-recipe.mjs`, `cap.mjs`, `scan-capabilities.mjs`, `edges.mjs`, `rebuild-check.mjs`, `counts.mjs`, `diff.mjs`, `mcp-tools-list.mjs` |
+| `tools/` | `run-spec.mjs`, `render-recipe.mjs`, `cap.mjs`, `capture-raw.mjs`, `scan-capabilities.mjs`, `edges.mjs`, `rebuild-check.mjs`, `counts.mjs`, `diff.mjs`, `mcp-tools-list.mjs` |
 | `lib/` | schema versions, semantic tagging, profile scanning, MCP output merge |
 | `docs/` | reports, bridge gaps, chain spec format, `COUNTS.md` (every published number), `MCP-OUTPUT.md`, `EVAL-PLAN.md` and its generated `eval/smoke-report.md` |
 
@@ -135,10 +135,20 @@ which is what a hand-edited file looks like.
 - **Only DSH host capabilities are covered.** No local CLI tools, no external
   SaaS beyond the connectors that reached the agent, no OS software.
 - **The ledger is a snapshot.** Tool sets, schemas and MCP servers change with
-  the host and profile; re-run the scanner (`npm run scan`) against a live DSH
-  installation to refresh. The scanner needs a DSH environment and its own
-  `raw/` snapshots, which are intentionally not committed (they describe one
-  machine's installed toolset, connected connectors and enabled skills).
+  the host and profile; run `node tools/capture-raw.mjs` and then
+  `npm run scan` against a live DSH installation to refresh. The scanner needs
+  a DSH environment and its own `raw/` snapshots, which are intentionally not
+  committed (they describe one machine's installed toolset, connected
+  connectors and enabled skills).
+- **`capture-raw` is a static scan of installed packages.** It resolves literal,
+  constant, imported and loop-registered `defineTool` names (including
+  `attach_capability` and `detach_capability`), but it cannot know which
+  packages the running profile actually mounts, so the result is a superset of
+  the agent-visible tools. `description`/`parameters` expressions that depend
+  on runtime plugin configuration fall back to the previous snapshot for the
+  same name, or stay `null` when there is none. MCP tools are connector-served:
+  the previous snapshot's `mcp__*` entries are carried over unchanged until a
+  live connector capture refreshes them.
 - **The scanner evaluates static literals from installed packages.** Output
   schemas are recovered with `new Function` over object/array literals and the
   local or imported constants they reference (never over tool execution). That
