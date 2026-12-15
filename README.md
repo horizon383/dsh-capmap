@@ -7,7 +7,7 @@
 This is not a plugin. It is a data + tooling repository: a capability ledger
 (`capabilities.json`), a composition graph (`edges.json`), pure data bridges,
 chain specs, an offline runner, and recipe renderers. It was built against DSH
-`0.2.2-rc.5` on one machine, and everything here can be re-generated on another.
+`0.3.0-rc.1` on one machine, and everything here can be re-generated on another.
 
 ## Three questions it answers
 

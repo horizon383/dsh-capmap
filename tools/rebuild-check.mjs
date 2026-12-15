@@ -98,6 +98,16 @@ if (bound !== ledgerSha) {
   process.exit(2)
 }
 
+const manifestSha = fs.existsSync(MANIFEST) ? crypto.createHash('sha256').update(fs.readFileSync(MANIFEST)).digest('hex') : null
+const boundManifest = committed?.from?.manifest?.sha256 ?? null
+if (boundManifest !== manifestSha) {
+  console.error(`${path.basename(target)} was built from a different manifest`)
+  console.error(`  bound to:   ${boundManifest ?? '(none)'}`)
+  console.error(`  manifest now: ${manifestSha ?? '(none)'}`)
+  console.error('  a manifest-only change does not touch the ledger; run `npm run edges` (then `npm run counts`)')
+  process.exit(2)
+}
+
 if (freshBytes.equals(committedBytes)) {
   const stats = committed.stats ?? {}
   console.log(

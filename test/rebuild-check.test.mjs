@@ -75,6 +75,25 @@ test('a graph bound to another ledger never passes', () => {
   assert.match(result.stderr, /built from a different ledger/)
 })
 
+test('a manifest-only change is reported, even though the ledger did not move', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capmap-manifest-drift-'))
+  try {
+    for (const entry of ['lib', 'tools', 'capabilities.json', 'capmap.manifest.json', 'edges.json']) {
+      fs.cpSync(path.join(ROOT, entry), path.join(dir, entry), { recursive: true })
+    }
+    const manifest = path.join(dir, 'capmap.manifest.json')
+    fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8') + ' ')
+    const result = spawnSync(process.execPath, [path.join(dir, 'tools', 'rebuild-check.mjs')], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 2, result.stderr)
+    assert.match(result.stderr, /built from a different manifest/)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('a missing edges file is a failure, not a pass', () => {
   const result = run(['--edges', path.join(os.tmpdir(), `no-such-edges-${process.pid}.json`)])
   assert.equal(result.status, 2)

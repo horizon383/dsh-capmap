@@ -22,6 +22,13 @@ test('edges.json is bound to the current capabilities.json', () => {
   assert.equal(edges.from.sha256, sha)
 })
 
+test('edges.json is bound to the current capmap.manifest.json', () => {
+  const manifestBytes = fs.readFileSync(path.join(ROOT, 'capmap.manifest.json'))
+  const edges = JSON.parse(fs.readFileSync(path.join(ROOT, 'edges.json'), 'utf8'))
+  const sha = crypto.createHash('sha256').update(manifestBytes).digest('hex')
+  assert.equal(edges.from.manifest?.sha256, sha)
+})
+
 test('the graph agrees with the published counts', () => {
   const edges = JSON.parse(fs.readFileSync(path.join(ROOT, 'edges.json'), 'utf8'))
   assert.equal(edges.stats.edges, fromCounts(/\| total \| (\d+) \|/))

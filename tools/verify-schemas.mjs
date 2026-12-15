@@ -3,7 +3,7 @@
  * Independent spot check of the ledger's input schemas.
  *
  * Ground truth below was transcribed from the shipped tool sources at Harness
- * 0.2.2-rc.5 (`parameters:` literals), not from the runtime snapshot the ledger
+ * 0.3.0-rc.1 (`parameters:` literals), not from the runtime snapshot the ledger
  * is built from. Each entry lists the properties the source declares; the
  * `sandbox:*` extras are config-dependent and therefore allowed to appear.
  *

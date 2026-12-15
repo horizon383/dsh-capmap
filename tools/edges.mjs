@@ -386,12 +386,20 @@ for (const bridge of bridgeDecls) {
 }
 
 const sha = crypto.createHash('sha256').update(fs.readFileSync(LEDGER, 'utf8')).digest('hex')
+// The graph also depends on the manifest: a declaration changes tags/scopes
+// without touching the ledger, so the manifest gets its own byte binding.
+const manifestBytes = fs.existsSync(manifestFile) ? fs.readFileSync(manifestFile) : null
+const manifestSha = manifestBytes ? crypto.createHash('sha256').update(manifestBytes).digest('hex') : null
 const projectionTiers = { exact: 0, semantic: 0 }
 for (const projection of projections) projectionTiers[projection.confidence] += 1
 const doc = {
   format: FORMAT,
   generatedBy: 'tools/edges.mjs',
-  from: { ledger: 'capabilities.json', sha256: sha },
+  from: {
+    ledger: 'capabilities.json',
+    sha256: sha,
+    manifest: { file: 'capmap.manifest.json', sha256: manifestSha },
+  },
   stats: {
     edges: edges.length,
     byConfidence: stats,
