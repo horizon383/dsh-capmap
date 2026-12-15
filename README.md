@@ -140,15 +140,23 @@ which is what a hand-edited file looks like.
   a DSH environment and its own `raw/` snapshots, which are intentionally not
   committed (they describe one machine's installed toolset, connected
   connectors and enabled skills).
-- **`capture-raw` is a static scan of installed packages.** It resolves literal,
-  constant, imported and loop-registered `defineTool` names (including
-  `attach_capability` and `detach_capability`), but it cannot know which
-  packages the running profile actually mounts, so the result is a superset of
-  the agent-visible tools. `description`/`parameters` expressions that depend
-  on runtime plugin configuration fall back to the previous snapshot for the
-  same name, or stay `null` when there is none. MCP tools are connector-served:
-  the previous snapshot's `mcp__*` entries are carried over unchanged until a
-  live connector capture refreshes them.
+- **`capture-raw` separates "defined" from "available".** It reads the newest
+  session's `request/header` (`session.v4.jsonl.zstd`) for the exact runtime
+  tool table (descriptions and JSON Schemas included), then uses the same
+  profile composition the DSH boot uses (`@deepseek-ai/dsh-app-boot`:
+  `loadProfileDirectory`, `readProfilePatches`, `composeEntries`) to classify
+  static `defineTool` definitions absent from that table: skipped bundle (for
+  example an incompatible profile plugin), not mounted in the active preset,
+  platform-disabled, masked by DS Bot's `HIDDEN_TOOL_GROUPS`, or unknown. Each
+  entry in `raw/tools.json` carries an `availability` marker and the top-level
+  `notAvailable` list; `scan` keeps only `available` entries and records the
+  rest under `snapshot.notAvailable` with their reasons. Tools mounted in an
+  isolated preset group (plan mode) remain available even when the current
+  request header omits them. MCP tools come from the runtime table too; only
+  stale previous-snapshot MCP entries become unavailable. If no session log is
+  readable, availability falls back to profile composition alone, and fields
+  that still depend on runtime plugin configuration fall back to the previous
+  snapshot or stay `null`.
 - **The scanner evaluates static literals from installed packages.** Output
   schemas are recovered with `new Function` over object/array literals and the
   local or imported constants they reference (never over tool execution). That

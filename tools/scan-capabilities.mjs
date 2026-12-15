@@ -137,6 +137,7 @@ const rawToolPresence = toolPresenceStatus(
   { profileDir, installDir },
 )
 const removedTools = []
+const notAvailableTools = []
 
 const capabilities = []
 const blindSpots = []
@@ -156,6 +157,21 @@ for (const tool of toolsRaw.data.tools) {
   const cls = classifyTool(name)
   const inputSchema = tool.parameters ?? null
   const mcp = /^mcp__([a-z0-9_-]+)__(.+)$/.exec(name)
+
+  // Availability is decided by capture-raw from the runtime tool table
+  // (session request/header) and the profile composition. Only entries the
+  // capture marked `available` (or legacy snapshots without a marker) enter
+  // the ledger and the graph; the rest stay recorded in snapshot.notAvailable.
+  const availability = tool.availability ?? { state: 'available', reason: 'legacy snapshot without an availability marker' }
+  if (availability.state !== 'available') {
+    notAvailableTools.push({
+      name,
+      state: availability.state,
+      reason: availability.reason ?? 'availability state without a reason',
+      ...(tool.package ? { package: tool.package } : {}),
+    })
+    continue
+  }
 
   // A snapshot entry no installed package knows is a tool the target release
   // removed. Recorded and excluded, never turned into an entry with a null schema.
@@ -509,6 +525,13 @@ const doc = {
     targetHarnessVersion: scan.harness.version,
     stale: staleGuard.stale,
     removed: removedTools,
+    notAvailable: notAvailableTools,
+    availability: {
+      declared: toolsRaw.data.tools.length,
+      available: toolsRaw.data.tools.length - notAvailableTools.length,
+      unavailable: notAvailableTools.filter((tool) => tool.state === 'unavailable').length,
+      unknown: notAvailableTools.filter((tool) => tool.state === 'unknown').length,
+    },
   },
   inputs: [
     { path: 'raw/tools.json', sha256: toolsRaw.sha256, count: toolsRaw.data.tools.length },

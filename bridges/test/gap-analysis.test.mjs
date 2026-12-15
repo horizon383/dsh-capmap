@@ -41,7 +41,7 @@ test('gap analysis aggregates bridge families instead of raw prefixed ids', () =
     assert.equal(pathScope.implemented, true)
     // golden: internal shape of the path-scope-map family; update with docs/COUNTS.md
     assert.equal(pathScope.existingTypeOnlyCleaned, 36)
-    assert.equal(pathScope.newPairsUnlocked, 110)
+    assert.equal(pathScope.newPairsUnlocked, 45)
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }

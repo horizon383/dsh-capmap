@@ -10,56 +10,56 @@ Ledger format `dsh-capabilities/1`, graph format `dsh-composition-edges/4`, harn
 
 | kind | count |
 |---|---|
-| mcp | 122 |
+| mcp | 110 |
 | plugin | 15 |
 | preset | 6 |
 | skill | 12 |
-| tool | 161 |
+| tool | 83 |
 
-**Total: 316 capabilities.**
+**Total: 226 capabilities.**
 
 | side effect | count |
 |---|---|
 | destructive | 6 |
 | local-write | 22 |
-| network | 127 |
+| network | 118 |
 | read | 46 |
-| spend | 4 |
-| unknown | 111 |
+| spend | 1 |
+| unknown | 33 |
 
 ## Output schemas
 
 | group | total | with outputSchema | without |
 |---|---|---|---|
-| DSH / DS Bot tools | 161 | 142 | 19 |
-| MCP tools | 120 | 0 | 120 |
+| DSH / DS Bot tools | 83 | 75 | 8 |
+| MCP tools | 108 | 0 | 108 |
 
 MCP probe: 2 server(s) probed, 0 reachable, 0 tool(s) listed, 0 with an outputSchema. Statuses: auth-required 2.
 
-Of the 120 MCP tools, 0 have an output schema. See [MCP-OUTPUT.md](MCP-OUTPUT.md).
+Of the 108 MCP tools, 0 have an output schema. See [MCP-OUTPUT.md](MCP-OUTPUT.md).
 
 ## Composition edges
 
 | tier | edges |
 |---|---|
-| total | 5728 |
+| total | 2724 |
 | exact | 12 |
 | semantic | 64 |
-| type-only | 5652 |
+| type-only | 2648 |
 
-scopeUnknown edges: 4565.
+scopeUnknown edges: 1237.
 
 | basis | edges |
 |---|---|
 | field+tag+scope | 11 |
 | manifest | 1 |
-| name-only | 606 |
+| name-only | 160 |
 | root-tag | 18 |
-| scope-different | 1549 |
+| scope-different | 299 |
 | tag+scope | 46 |
-| whole-string | 3497 |
+| whole-string | 2189 |
 
-**Clean connections** (distinct producer → consumer pairs joined by an exact or semantic edge): **76**. Type-only pairs: 5652.
+**Clean connections** (distinct producer → consumer pairs joined by an exact or semantic edge): **76**. Type-only pairs: 2648.
 
 ## Bridge projections
 
@@ -73,7 +73,7 @@ Bridges declared in `capmap.manifest.json` are not callable capabilities, so the
 
 ## Bridge gaps
 
-Bridge classes: **123**; pairs a bridge could unlock: **43**; clean pairs after the implemented bridges: **156**.
+Bridge classes: **102**; pairs a bridge could unlock: **27**; clean pairs after the implemented bridges: **140**.
 
 ## Reproduce
 

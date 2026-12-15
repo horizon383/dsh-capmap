@@ -3,31 +3,36 @@
  * Capture raw/tools.json from the installed DSH packages and the profile
  * packages, by statically reading their `defineTool({...})` calls.
  *
- * Why static: the original snapshot came from a live
- * `cordis_inspect_query host/Tool.listTools`, which is only available inside
- * a running agent. This script reads the same definitions from the packages
- * themselves. It resolves literal, constant and imported names (including
- * `for (const [...] of [...])` registrations such as attach_capability and
- * detach_capability), and evaluates description/parameters expressions when
- * they are static. Anything that depends on runtime plugin configuration
- * (`config`, `caps`, `sandbox`, ...) is reported; if the same tool existed in
- * the previous snapshot, its description/parameters are carried over from
- * there, otherwise the field is left null.
+ * Availability is read from two real sources, never from a hand-kept list:
  *
- * MCP tools (`mcp__server__tool`) are connector-provided, not installed
- * package definitions. They cannot be discovered statically; the previous
- * snapshot's mcp__ entries are carried forward unchanged.
+ *  1. The newest session's `request/header` event (`session.v4.jsonl.zstd`
+ *     under $DSH_HOME/sessions), which carries the exact model-facing tool
+ *     table of the running host (descriptions and JSON Schemas included).
+ *     This is the authoritative "available now" list.
+ *  2. `@deepseek-ai/dsh-app-boot` (loadProfileDirectory + readProfilePatches
+ *     + composeEntries), the same composition path the DSH boot uses, to
+ *     classify static definitions that are not in the runtime table:
+ *     mounted in the active preset/top level and platform-enabled, or not
+ *     mounted / platform-disabled / from a skipped bundle.
+ *
+ * Static parsing of installed packages is only a supplement: it finds
+ * definitions that are not currently exposed (and carries their package).
+ * Anything mounted but absent from the runtime table is marked `unknown`
+ * unless the package is known to be disclosed conditionally; it is never
+ * counted as available by default.
  *
  * Run with the asar-aware Node runtime:
  *   $env:ELECTRON_RUN_AS_NODE=1
  *   & $env:DSH_NODE_EXECUTABLE tools/capture-raw.mjs
  *
- * Options: --install <dir> --profile <dir> --out <file> --no-fallback
+ * Options: --install <dir> --profile <dir> --out <file> --session <file-or-dir>
+ *          --no-fallback
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import zlib from 'node:zlib'
 import { normalizeSchema } from '../lib/schema.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -43,6 +48,7 @@ const installDir = arg('install', process.env.DSH_INSTALL_DIR ?? '')
 const profileDir = arg('profile', process.env.DSH_PROFILE_DIR ?? '')
 const outFile = path.resolve(REPO, arg('out', 'raw/tools.json'))
 const noFallback = process.argv.includes('--no-fallback')
+const home = process.env.DSH_HOME || path.dirname(path.dirname(profileDir))
 
 if (!installDir || !profileDir) {
   console.error('capture-raw: set DSH_INSTALL_DIR and DSH_PROFILE_DIR (or --install/--profile)')
@@ -159,6 +165,248 @@ if (exists(profilePatch)) collectPatchNames(fs.readFileSync(profilePatch, 'utf8'
 function isMounted(pkgName) {
   if (!pkgName) return false
   return mountedBases.has(pkgName)
+}
+
+function basePackageName(spec) {
+  if (!spec || typeof spec !== 'string' || spec.startsWith('cordis:')) return null
+  if (spec.startsWith('@')) {
+    const parts = spec.split('/')
+    return parts.length >= 2 ? parts.slice(0, 2).join('/') : spec
+  }
+  return spec.split('/')[0]
+}
+
+// ---------------------------------------------------------------------------
+// Runtime tool table: the newest session's request/header carries the exact
+// tool list the host sends to the model (name, description, JSON Schema).
+// `--session` picks one session file/directory; otherwise the newest readable
+// session with a non-empty request/header is used.
+// ---------------------------------------------------------------------------
+function sessionFiles(root, depth = 0, out = []) {
+  if (depth > 3) return out
+  let entries
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true })
+  } catch {
+    return out
+  }
+  for (const entry of entries) {
+    const p = path.join(root, entry.name)
+    if (entry.isDirectory()) sessionFiles(p, depth + 1, out)
+    else if (entry.name === 'session.v4.jsonl.zstd') out.push(p)
+  }
+  return out
+}
+
+function readRuntimeSession() {
+  const selected = arg('session', null)
+  let files = []
+  if (selected) {
+    const p = path.resolve(selected)
+    if (exists(p) && fs.statSync(p).isDirectory()) files = [path.join(p, 'session.v4.jsonl.zstd')].filter(exists)
+    else files = [p]
+  } else {
+    const root = path.join(home, 'sessions')
+    files = sessionFiles(root).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+  }
+  for (const file of files.slice(0, selected ? files.length : 30)) {
+    let text
+    try {
+      text = zlib.zstdDecompressSync(fs.readFileSync(file)).toString('utf8')
+    } catch {
+      continue
+    }
+    let preset = null
+    let tools = null
+    let headerSeq = null
+    let model = null
+    for (const line of text.split('\n')) {
+      if (!line) continue
+      let event
+      try {
+        event = JSON.parse(line)
+      } catch {
+        continue
+      }
+      if (event.type === 'session') preset = event.agentPreset ?? null
+      if (event.type === 'request/header' && Array.isArray(event.data?.header?.tools) && event.data.header.tools.length > 0) {
+        tools = event.data.header.tools
+        headerSeq = event.seq
+        model = event.data.header?.config?.model ?? null
+      }
+    }
+    if (!tools) continue
+    return {
+      file,
+      mtime: fs.statSync(file).mtimeMs,
+      preset,
+      model,
+      headerSeq,
+      tools,
+      toolNames: new Set(tools.map((t) => t.name)),
+    }
+  }
+  return null
+}
+
+// ---------------------------------------------------------------------------
+// Effective profile composition through the DSH boot helpers themselves.
+// ---------------------------------------------------------------------------
+async function loadProfileComposition() {
+  const bootPath = path.join(path.dirname(path.dirname(installDir)), '@deepseek-ai', 'dsh-app-boot', 'lib', 'index.js')
+  if (!exists(bootPath)) return { error: 'dsh-app-boot not found next to the install' }
+  try {
+    const boot = await import(pathToFileURL(bootPath).href)
+    const installAnchor = path.join(installDir, 'package.json')
+    const context = {
+      binName: 'dsh',
+      dir: profileDir,
+      installAnchor,
+      home,
+      patchPath: path.join(profileDir, 'cordis.patch.yml'),
+      overlayPaths: [],
+      telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED,
+    }
+    const initial = boot.loadProfileDirectory('dsh', profileDir, installAnchor)
+    const patches = boot.readProfilePatches('dsh', context, initial)
+    const entries = boot.composeEntries([patches])
+    return {
+      entries,
+      skippedBundles: initial.skippedBundles ?? [],
+      bundles: (initial.layers ?? []).map((layer) => layer.packageName),
+    }
+  } catch (err) {
+    return { error: String(err?.message ?? err) }
+  }
+}
+
+const composition = await loadProfileComposition()
+
+function evaluateDisabled(value) {
+  if (value === undefined || value === null || value === false) return { enabled: true }
+  if (value === true) return { enabled: false, reason: 'plugin-disabled', expr: null }
+  if (value && typeof value === 'object' && typeof value.__jsExpr === 'string') {
+    try {
+      const profileName = path.basename(profileDir)
+      const ctx = { get: (key) => (key === 'profileContext' ? { name: profileName } : undefined) }
+      const result = new Function('process', 'ctx', `"use strict";return (${value.__jsExpr});`)(process, ctx)
+      return { enabled: !result, expr: value.__jsExpr, evaluated: result }
+    } catch (err) {
+      return { enabled: null, reason: `disabled-expression-failed: ${String(err?.message ?? err).slice(0, 60)}`, expr: value.__jsExpr }
+    }
+  }
+  return { enabled: null, reason: 'unrecognized-disabled-value', expr: null }
+}
+
+const compositionRows = []
+function collectComposedRows(entries, preset, scope = { isolated: false, group: null }) {
+  for (const entry of entries ?? []) {
+    if (!entry || typeof entry !== 'object') continue
+    if (entry.name === 'cordis:group' && Array.isArray(entry.config)) {
+      const isolated = scope.isolated || Boolean(entry.isolate && Object.keys(entry.isolate).length > 0)
+      collectComposedRows(entry.config, preset, { isolated, group: entry.id ?? scope.group })
+      continue
+    }
+    if (entry.name === '@deepseek-ai/dsh-agent-preset' && Array.isArray(entry.config?.plugins)) {
+      const presetId = entry.config?.id ?? entry.id ?? null
+      collectComposedRows(entry.config.plugins, presetId, { isolated: false, group: null })
+      continue
+    }
+    if (typeof entry.name !== 'string') continue
+    const pkg = basePackageName(entry.name)
+    if (!pkg) continue
+    compositionRows.push({
+      id: entry.id ?? null,
+      name: entry.name,
+      package: pkg,
+      preset: preset ?? null,
+      disabled: entry.disabled,
+      disabledInfo: evaluateDisabled(entry.disabled),
+      isolated: scope.isolated,
+      group: scope.group,
+    })
+  }
+}
+if (composition.entries) collectComposedRows(composition.entries, null)
+
+const runtimeSession = readRuntimeSession()
+const runtimeToolMap = new Map((runtimeSession?.tools ?? []).map((tool) => [tool.name, tool]))
+const activePreset = runtimeSession?.preset ?? null
+
+// DS Bot masks a few inherited DSH tool groups in Bot sessions
+// (`HIDDEN_TOOL_GROUPS` in ds-bot/src/host/tools.js). Read that list from the
+// installed DS Bot source instead of repeating it here.
+function readDsBotHiddenTools() {
+  const dir = path.join(profileDir, 'node_modules', 'ds-bot')
+  const file = path.join(dir, 'src', 'host', 'tools.js')
+  if (!exists(file)) return new Set()
+  try {
+    const state = loadModule(file)
+    if (!state.ast) return new Set()
+    const resolved = evalExpr({ type: 'Identifier', name: 'HIDDEN_TOOL_GROUPS' }, state.top)
+    if (resolved.error || !Array.isArray(resolved.value)) return new Set()
+    return new Set(resolved.value.flat().filter((name) => typeof name === 'string'))
+  } catch {
+    return new Set()
+  }
+}
+function rowInActiveScope(row) {
+  if (row.preset === null) return true
+  if (activePreset === null) return true // no runtime session: all configured presets count as profile-mounted
+  return row.preset === activePreset
+}
+
+function packageMountInfo(packageName) {
+  if (!packageName) return { mounted: false, reason: 'owning package unknown', state: 'unknown' }
+  const all = compositionRows.filter((row) => row.package === packageName)
+  if (all.length === 0) {
+    const skipped = (composition.skippedBundles ?? []).find((entry) => entry.packageName === packageName)
+    if (skipped) {
+      const reason = String(skipped.reason ?? '').replace(/\s+/g, ' ').slice(0, 140)
+      return {
+        mounted: false,
+        state: 'unavailable',
+        reason: `bundle-skipped (incompatible with this harness): ${reason}`,
+      }
+    }
+    return { mounted: false, state: 'unavailable', reason: 'package is not referenced by any enabled plugin in this profile' }
+  }
+  const active = all.filter(rowInActiveScope)
+  if (active.length === 0) {
+    const presets = [...new Set(all.map((row) => row.preset).filter(Boolean))]
+    return {
+      mounted: false,
+      state: 'unavailable',
+      reason: `not mounted in the active preset (${activePreset ?? 'unknown'}); configured only in ${presets.join(', ') || 'none'}`,
+    }
+  }
+  if (active.some((row) => row.disabledInfo.enabled === true)) {
+    const enabled = active.filter((row) => row.disabledInfo.enabled === true)
+    return {
+      mounted: true,
+      state: 'available',
+      isolatedOnly: enabled.every((row) => row.isolated === true),
+      groups: [...new Set(enabled.map((row) => row.group).filter(Boolean))],
+    }
+  }
+  if (active.some((row) => row.disabledInfo.enabled === null)) {
+    const row = active.find((r) => r.disabledInfo.enabled === null)
+    return { mounted: true, state: 'unknown', reason: row.disabledInfo.reason ?? 'disabled condition unknown' }
+  }
+  const platformRow = active.find((row) => row.disabledInfo.expr && /process\.platform/.test(row.disabledInfo.expr))
+  if (platformRow) {
+    return {
+      mounted: false,
+      state: 'unavailable',
+      reason: `platform-disabled (${platformRow.disabledInfo.expr})`,
+    }
+  }
+  const disabledRow = active.find((row) => row.disabledInfo.expr)
+  return {
+    mounted: false,
+    state: 'unavailable',
+    reason: disabledRow ? `plugin-disabled (${disabledRow.disabledInfo.expr})` : 'plugin-disabled (disabled: true)',
+  }
 }
 
 function jsFiles(root, out = [], depth = 0) {
@@ -675,6 +923,7 @@ for (const pkg of packages) {
     walk(state.ast, state.top, [])
   }
 }
+const dsBotHiddenTools = readDsBotHiddenTools()
 
 // ---------------------------------------------------------------------------
 // Merge, dedupe, fall back to the previous snapshot for runtime-configured
@@ -705,19 +954,133 @@ for (const def of definitions) {
   }
 }
 
-const mcp = (previous?.tools ?? []).filter((t) => /^mcp__/.test(t.name))
-const plainTools = [...byName.values()]
-  .map((d) => ({ name: d.name, description: d.description, parameters: d.parameters }))
-  .sort((a, b) => a.name.localeCompare(b.name))
-const tools = [...plainTools, ...mcp].sort((a, b) => a.name.localeCompare(b.name))
+// ---------------------------------------------------------------------------
+// Merge the runtime table with the static catalogue. The runtime table wins
+// for description/parameters; a static definition is only `available` when
+// it is in that table (or, with no runtime session at all, when its package
+// is mounted in the profile). Everything else carries a reason.
+// ---------------------------------------------------------------------------
+const toolMap = new Map()
+for (const tool of runtimeSession?.tools ?? []) {
+  toolMap.set(tool.name, {
+    name: tool.name,
+    description: tool.description ?? null,
+    parameters: tool.parameters ?? null,
+    availability: { state: 'available', reason: 'runtime tool table (session request/header)' },
+  })
+}
+const runtimeOnlyPlain = []
+for (const def of byName.values()) {
+  const runtimeTool = runtimeToolMap.get(def.name)
+  if (runtimeTool) {
+    const entry = toolMap.get(def.name)
+    if (entry && def.package) entry.package = def.package
+    continue
+  }
+  if (!/^mcp__/.test(def.name)) runtimeOnlyPlain.push(def.name)
+  let availability
+  const mount = packageMountInfo(def.package)
+  if (!runtimeSession) {
+    availability =
+      mount.state === 'available'
+        ? { state: 'available', reason: 'mounted in the profile composition (no runtime session table found)' }
+        : { state: mount.state, reason: mount.reason }
+  } else if (mount.state !== 'available') {
+    availability = { state: mount.state, reason: mount.reason }
+  } else if (dsBotHiddenTools.has(def.name)) {
+    availability = {
+      state: 'unavailable',
+      reason: 'masked by DS Bot for Bot sessions (HIDDEN_TOOL_GROUPS in ds-bot/src/host/tools.js)',
+    }
+  } else if (def.package === 'ds-bot') {
+    availability = {
+      state: 'unknown',
+      reason: 'mounted in the profile but absent from the current runtime tool table (DS Bot registers or restricts its tools per session)',
+    }
+  } else if (mount.isolatedOnly) {
+    availability = {
+      state: 'available',
+      reason: `mounted in an isolated preset group (${mount.groups.join(', ') || 'group'}) and not masked by DS Bot; disclosed only while that scope is active`,
+    }
+  } else {
+    availability = {
+      state: 'unknown',
+      reason: 'mounted in the active preset but absent from the current runtime tool table (service-gated or not registered)',
+    }
+  }
+  toolMap.set(def.name, {
+    name: def.name,
+    description: def.description,
+    parameters: def.parameters,
+    ...(def.package ? { package: def.package } : {}),
+    availability,
+  })
+}
+
+// MCP tools are connector-provided. The current runtime table is authoritative;
+// entries only present in an older snapshot are kept as unavailable evidence
+// rather than silently counted.
+const staleMcp = (previous?.tools ?? []).filter((t) => /^mcp__/.test(t.name) && !runtimeToolMap.has(t.name))
+for (const tool of staleMcp) {
+  toolMap.set(tool.name, {
+    name: tool.name,
+    description: tool.description ?? null,
+    parameters: tool.parameters ?? null,
+    availability: {
+      state: 'unavailable',
+      reason: 'not in the current runtime connector tool table (carried from an older snapshot)',
+    },
+  })
+}
+
+const tools = [...toolMap.values()].sort((a, b) => a.name.localeCompare(b.name))
+const availabilityCounts = { available: 0, unavailable: 0, unknown: 0 }
+for (const tool of tools) {
+  const state = tool.availability?.state ?? 'unknown'
+  availabilityCounts[state] = (availabilityCounts[state] ?? 0) + 1
+}
+const notAvailable = tools
+  .filter((tool) => tool.availability?.state !== 'available')
+  .map((tool) => ({
+    name: tool.name,
+    state: tool.availability?.state ?? 'unknown',
+    reason: tool.availability?.reason ?? 'no availability evidence',
+    ...(tool.package ? { package: tool.package } : {}),
+  }))
 
 const out = {
   source:
-    'tools/capture-raw.mjs: static defineTool scan of installed DSH and profile packages' +
-    (mcp.length ? '; mcp__ entries carried from the previous snapshot (connector-provided)' : ''),
+    'tools/capture-raw.mjs: runtime tool table from the newest session request/header, ' +
+    'supplemented by a static defineTool scan of installed packages and profile composition ' +
+    '(@deepseek-ai/dsh-app-boot composeEntries)',
   harnessVersion: installPkg.version,
-  capturedFormat: 1,
+  capturedFormat: 2,
   count: tools.length,
+  runtime: runtimeSession
+    ? {
+        source: 'session request/header tools',
+        session: path.basename(path.dirname(runtimeSession.file)),
+        preset: runtimeSession.preset,
+        model: runtimeSession.model,
+        headerSeq: runtimeSession.headerSeq,
+        toolCount: runtimeSession.tools.length,
+        plainTools: runtimeSession.tools.filter((t) => !/^mcp__/.test(t.name)).length,
+        mcpTools: runtimeSession.tools.filter((t) => /^mcp__/.test(t.name)).length,
+      }
+    : null,
+  composition: composition.error
+    ? { error: composition.error }
+    : {
+        source: '@deepseek-ai/dsh-app-boot loadProfileDirectory + readProfilePatches + composeEntries',
+        activePreset,
+        bundles: composition.bundles,
+        skippedBundles: composition.skippedBundles.map((entry) => ({
+          packageName: entry.packageName,
+          reason: String(entry.reason ?? '').replace(/\s+/g, ' ').slice(0, 200),
+        })),
+      },
+  availability: availabilityCounts,
+  notAvailable,
   tools,
 }
 fs.mkdirSync(path.dirname(outFile), { recursive: true })
@@ -726,7 +1089,23 @@ fs.writeFileSync(outFile, JSON.stringify(out, null, 2) + '\n')
 console.log(`capture-raw: harness ${installPkg.version}`)
 console.log(`capture-raw: scanned ${parsedFiles.length} files in ${packages.length} packages`)
 console.log(`capture-raw: ${definitions.length} defineTool definitions, ${byName.size} unique plain tools`)
-console.log(`capture-raw: ${mcp.length} mcp__ entries carried over`)
+if (runtimeSession) {
+  const plain = runtimeSession.tools.filter((t) => !/^mcp__/.test(t.name)).length
+  const mcp = runtimeSession.tools.length - plain
+  console.log(
+    `capture-raw: runtime table from session ${path.basename(path.dirname(runtimeSession.file))} (preset ${runtimeSession.preset ?? 'unknown'}): ` +
+      `${runtimeSession.tools.length} tools (${plain} plain, ${mcp} mcp)`,
+  )
+} else {
+  console.log('capture-raw: no runtime session request/header found; availability falls back to profile composition only')
+}
+if (!composition.error) {
+  console.log(
+    `capture-raw: profile bundles: ${composition.bundles.join(', ') || '(none)'}` +
+      (composition.skippedBundles.length ? `; skipped: ${composition.skippedBundles.map((b) => b.packageName).join(', ')}` : ''),
+  )
+}
+console.log(`capture-raw: availability: ${availabilityCounts.available ?? 0} available, ${availabilityCounts.unavailable ?? 0} unavailable, ${availabilityCounts.unknown ?? 0} unknown`)
 if (fallback.description || fallback.parameters) {
   console.log(`capture-raw: carried fields from the previous snapshot: ${fallback.description} description(s), ${fallback.parameters} parameter schema(s)`)
 }

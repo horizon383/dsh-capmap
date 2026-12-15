@@ -5,100 +5,58 @@ Do not edit by hand: re-run the scanner instead. Queries: `tools/cap.mjs`.
 
 Counts are published in one place, `docs/COUNTS.md`; this file lists the entries themselves.
 
-## Tools (DSH / DS Bot) (161)
+## Tools (DSH / DS Bot) (83)
 
 | id | side effect | writes | availability | package | scope | params | out |
 |---|---|---|---|---|---|---|---|
 | tool:answer_work | local-write | local | available | ds-bot | team | 2 | string |
-| tool:apply_patch | unknown | unknown | available | — | unknown | 1 | object{affectedPaths:string[],cancelled:boolean,operations:array<object{changes:array<object{}>,code:string,destination:string,hunkLine:number,index:number,kind:string,message:string,patchLine:number,path:string,status:string}>,phase:string} |
+| tool:apply_patch | unknown | unknown | available | — | unknown | 3 | object{affectedPaths:string[],cancelled:boolean,operations:array<object{changes:array<object{}>,code:string,destination:string,hunkLine:number,index:number,kind:string,message:string,patchLine:number,path:string,status:string}>,phase:string} |
 | tool:approve_agent_action | read | none | available | ds-bot | session | 2 | string |
 | tool:ask_back | local-write | local | available | ds-bot | team | 2 | string |
 | tool:ask_user | read | none | available | ds-bot | session | 5 | string |
-| tool:ask_user_question | unknown | unknown | available | — | unknown | 1 | union<object{answers:array<object{custom:string,id:string,selected:string[]}>}\|object{callId:string,message:string,pending:boolean}> |
 | tool:attach_capability | local-write | local | available | ds-bot | team | 3 | — |
-| tool:audio_asset | unknown | unknown | available | — | unknown | 13 | object{details:string,summary:string} |
-| tool:bash | unknown | unknown | available | — | unknown | 4 | union<object{aborted:boolean,cwd:string,exitCode:union<null\|number>,kind:string,sandbox:object{denied:boolean,enforcement:string,mode:string,remote:boolean,runnerFailed:boolean},signal:union<null\|string>,stderr:object{spillPath:string,text:string,truncated:boolean},stdout:object{spillPath:string,text:string,truncated:boolean},stopped:string,timedOut:boolean,timeoutMs:number}\|object{cwd:string,jobId:string,kind:string,output:string,timeoutMs:number}\|object{cwd:string,jobId:string,kind:string}> |
 | tool:bot_forget | local-write | local | available | ds-bot | memory | 4 | string |
 | tool:bot_recall | read | none | available | ds-bot | memory | 3 | string |
 | tool:bot_remember | local-write | local | available | ds-bot | memory | 7 | string |
 | tool:cancel_work | local-write | local | available | ds-bot | team | 2 | string |
-| tool:change_host | unknown | unknown | available | — | unknown | 2 | object{cwd:union<null\|string>,deferred:boolean,displayName:string,host:string} |
-| tool:computer_handoff | unknown | unknown | available | — | unknown | 2 | — |
 | tool:context_aging_recall | read | none | available | dsh-context-aging | session | 1 | string |
 | tool:context_aging_report | read | none | available | dsh-context-aging | session | 0 | string |
 | tool:cordis_inspect | unknown | unknown | available | — | unknown | 1 | unknown |
-| tool:create_bot | unknown | unknown | available | — | unknown | 9 | string |
-| tool:create_goal | unknown | unknown | available | — | unknown | 2 | union<object{activation:string,goal:object{blockedReason:object{code:string,message:string},id:string,maxGoalRounds:number,objective:string,phase:string,revision:number,roundsStarted:number}}\|object{goal:null}> |
-| tool:create_group | unknown | unknown | available | — | unknown | 7 | string |
 | tool:delegate_work | spend | local | available | ds-bot | team | 6 | string |
 | tool:delete_capability | destructive | remote | available | ds-bot | team | 1 | string |
-| tool:delete_group | unknown | unknown | available | — | unknown | 1 | string |
 | tool:detach_capability | local-write | local | available | ds-bot | team | 2 | — |
-| tool:diagram_apply | unknown | unknown | available | — | unknown | 5 | object{changed:string[],created:array<object{id:string,label:string,type:string}>,edgeCount:number,export:object{error:string,format:string,path:string,status:string},extract:object{clip:string,error:string,fps:number,max:number,seconds:number,status:string,width:number,written:number},layout:string,media:array<unknown>,nodeCount:number,path:string,removed:string[],revision:string,summary:string,trace:array<object{appliedEpsilon:number,attempts:number,bgDetect:unknown,bgRemoved:boolean,budget:number,budgetExceeded:boolean,colors:number,colorsDark:number,colorsFill:number,coverageBasis:string,crop:object{h:number,w:number,x:number,y:number},exactPixelCoverage:boolean,frame:number,hint:string,id:string,image:string,labelPartitionComplete:boolean,loopsDropped:number,loopsKept:number,loopsProtectedKept:number,majoritySkipped:number,nodeId:string,options:unknown,paths:number,preset:string,protectPixels:number,regionsProtected:number,scaleApplied:number,sizeNotes:string,source:object{height:number,width:number},svgChars:number,work:object{height:number,scale:number,width:number}}>} |
-| tool:diagram_export | unknown | unknown | available | — | unknown | 8 | object{absolute:string,bytes:number,details:string,edges:number,fidelity:string,format:string,height:number,nodes:number,path:string,summary:string,warnings:string[],width:number} |
-| tool:diagram_read | unknown | unknown | available | — | unknown | 5 | object{canRevert:boolean,edges:array<object{arrow:string,color:string,dash:string,entry:string,exit:string,fontColor:string,from:string,id:string,label:string,labelOffsetX:number,labelOffsetY:number,labelX:number,labelY:number,layer:string,points:array<object{}>,sourcePoint:object{x:number,y:number},style:string,targetPoint:object{x:number,y:number},to:string}>,export:object{error:string,format:string,path:string,status:string},filtered:boolean,highlight:string[],image:object{attachmentId:string,bytes:number,height:number,mediaType:string,name:string,width:number},layers:array<object{id:string,locked:boolean,name:string,visible:boolean}>,look:object{error:string,stale:boolean,status:string,waitedMs:number},nodes:array<object{audio:string,cardId:string,duration:number,fontColor:string,fps:number,frameCount:number,h:number,hasSource:boolean,id:string,image:boolean,label:string,labelOffsetX:number,labelOffsetY:number,layer:string,mediaClip:string,mediaKind:string,mediaMissing:boolean,mgStyleCommit:string,parent:string,posterFrame:number,shape:string,shotCommit:string,slug:string,style:string,styleKey:string,svg:string,w:number,x:number,y:number}>,notes:string[],page:object{h:number,w:number},pageCount:number,pageIndex:number,pageNames:string[],path:string,revertSteps:number,revision:string,selection:string[],totalEdges:number,totalNodes:number} |
-| tool:document_convert | unknown | unknown | available | — | unknown | 3 | — |
-| tool:document_recalculate | unknown | unknown | available | — | unknown | 2 | — |
-| tool:document_render | unknown | unknown | available | — | unknown | 6 | — |
-| tool:drop_pack | unknown | unknown | available | — | unknown | 1 | — |
 | tool:edit | local-write | local | available | @deepseek-ai/dsh-tool-fs | local | 6 | object{after:string,before:string,path:string} |
-| tool:enter_worktree | unknown | unknown | available | — | unknown | 2 | object{baseCommit:string,branch:string,created:boolean,path:string,repositoryRoot:string} |
 | tool:exit_plan_mode | local-write | local | available | @deepseek-ai/dsh-plan-mode | session | 1 | object{approved:boolean} |
-| tool:exit_worktree | unknown | unknown | available | — | unknown | 0 | object{baseCommit:string,branch:string,path:string,repositoryRoot:string} |
-| tool:get_goal | unknown | unknown | available | — | unknown | 0 | union<object{activation:string,goal:object{blockedReason:object{code:string,message:string},id:string,maxGoalRounds:number,objective:string,phase:string,revision:number,roundsStarted:number}}\|object{goal:null}> |
 | tool:glob | read | none | available | @deepseek-ai/dsh-tool-fs-search | local | 2 | object{incomplete:string,paths:string[],root:string} |
 | tool:grep | read | none | available | @deepseek-ai/dsh-tool-fs-search | local | 3 | object{incomplete:string,matches:array<object{line:string,lineNumber:number,path:string}>} |
 | tool:group_goal | unknown | unknown | available | — | unknown | 16 | string |
-| tool:group_relay | unknown | unknown | available | — | unknown | 1 | string |
-| tool:group_schedule_create | unknown | unknown | available | — | unknown | 3 | object{groupName:string,id:string,scheduledAt:string,scheduledAtLocal:string} |
 | tool:group_task | unknown | unknown | available | — | unknown | 7 | string |
 | tool:group_todo | unknown | unknown | available | — | unknown | 5 | string |
-| tool:interrupt_agent | unknown | unknown | available | — | unknown | 1 | object{accepted:boolean} |
 | tool:job_kill | local-write | local | available | @deepseek-ai/dsh-tool-jobs | job | 2 | object{job:object{detail:string,finishedAt:number,id:string,kind:string,label:string,startedAt:number,status:string},outcome:string} |
 | tool:job_list | read | none | available | @deepseek-ai/dsh-tool-jobs | job | 0 | array<object{detail:string,finishedAt:number,id:string,kind:string,label:string,startedAt:number,status:string}> |
 | tool:job_output | read | none | available | @deepseek-ai/dsh-tool-jobs | job | 3 | object{job:object{detail:string,finishedAt:number,id:string,kind:string,label:string,startedAt:number,status:string},text:string} |
-| tool:list_agents | unknown | unknown | available | — | unknown | 0 | object{agents:array<object{description:string,name:string,status:string}>,limit:number,running:number} |
 | tool:list_bot_models | read | none | available | ds-bot | team | 0 | string |
 | tool:list_bots | read | none | available | ds-bot | team | 2 | string |
 | tool:list_capabilities | read | none | available | ds-bot | team | 0 | string |
 | tool:list_connectors | read | none | available | ds-bot | external | 0 | string |
-| tool:list_host | unknown | unknown | available | — | unknown | 0 | array<object{displayName:string,host:string}> |
 | tool:list_mcp_resource_templates | network | remote | available | @deepseek-ai/dsh-mcp-resources | external | 2 | unknown |
 | tool:list_mcp_resources | network | remote | available | @deepseek-ai/dsh-mcp-resources | external | 2 | unknown |
 | tool:list_secrets | read | none | available | ds-bot | local | 0 | string |
-| tool:list_subagent_models | unknown | unknown | available | — | unknown | 2 | string |
 | tool:load_workspace_dependencies | read | none | available | @deepseek-ai/dsh-tool-workspace-dependencies | local | 0 | object{node:string,nodePackages:string,pnpm:string,python:string,pythonDistributions:object{},pythonPackages:string} |
 | tool:mail_draft | network | remote | available | ds-bot | external | 6 | string |
 | tool:mail_read | network | remote | available | ds-bot | external | 5 | string |
 | tool:mail_search | network | remote | available | ds-bot | external | 10 | string |
 | tool:mail_send | destructive | remote | available | ds-bot | external | 8 | string |
 | tool:mail_update | network | remote | available | ds-bot | external | 6 | string |
-| tool:mg_style | unknown | unknown | available | — | unknown | 8 | object{details:string,summary:string} |
-| tool:motion_assets | unknown | unknown | available | — | unknown | 27 | object{details:string,summary:string} |
-| tool:motion_audio | unknown | unknown | available | — | unknown | 17 | object{details:string,summary:string} |
-| tool:motion_audio_verify | unknown | unknown | available | — | unknown | 3 | object{details:string,summary:string} |
-| tool:motion_export | unknown | unknown | available | — | unknown | 8 | object{details:string,summary:string} |
-| tool:motion_preview | unknown | unknown | available | — | unknown | 6 | object{details:string,image:object{attachmentId:string,bytes:number,height:number,mediaType:string,name:string,width:number},summary:string} |
-| tool:motion_project | unknown | unknown | available | — | unknown | 12 | object{details:string,summary:string} |
-| tool:motion_qa | unknown | unknown | available | — | unknown | 6 | object{details:string,summary:string} |
-| tool:motion_render | unknown | unknown | available | — | unknown | 8 | object{details:string,summary:string} |
-| tool:motion_setup | unknown | unknown | available | — | unknown | 1 | object{details:string,summary:string} |
-| tool:motion_sfx | unknown | unknown | available | — | unknown | 9 | object{details:string,summary:string} |
-| tool:motion_spec | unknown | unknown | available | — | unknown | 8 | object{details:string,summary:string} |
-| tool:motion_sync | unknown | unknown | available | — | unknown | 8 | object{details:string,summary:string} |
-| tool:motion_task | unknown | unknown | available | — | unknown | 6 | object{details:string,summary:string} |
-| tool:motion_voice | unknown | unknown | available | — | unknown | 12 | object{details:string,summary:string} |
 | tool:note_bot | local-write | local | available | ds-bot | team | 2 | string |
 | tool:open_browser | unknown | unknown | available | — | unknown | 1 | string |
 | tool:open_canvas | unknown | unknown | available | — | unknown | 2 | string |
 | tool:open_reader | unknown | unknown | available | — | unknown | 2 | string |
 | tool:plugin_manager | local-write | local | available | @deepseek-ai/dsh-plugin-manager | local | 9 | string |
-| tool:plugin_market | unknown | unknown | available | — | unknown | 6 | string |
 | tool:post_to_group | unknown | unknown | available | — | unknown | 4 | string |
 | tool:prepare_ds_bot_issue | read | none | available | ds-bot | session | 4 | — |
 | tool:present | read | none | available | @deepseek-ai/dsh-tool-present | session | 1 | object{files:array<object{description:string,path:string}>,turn:number} |
 | tool:pwsh | unknown | local | available | @deepseek-ai/dsh-tool-pwsh | local | 7 | union<object{aborted:boolean,cwd:string,exitCode:union<null\|number>,kind:string,sandbox:object{denied:boolean,enforcement:string,mode:string,runnerFailed:boolean},signal:union<null\|string>,stderr:object{spillPath:string,text:string,truncated:boolean},stdout:object{spillPath:string,text:string,truncated:boolean},stopped:string,timedOut:boolean,timeoutMs:number}\|object{cwd:string,jobId:string,kind:string,output:string,timeoutMs:number}\|object{cwd:string,jobId:string,kind:string}> |
-| tool:ralph | unknown | unknown | available | — | unknown | 2 | object{agentsStarted:number,result:unknown,runId:string} |
 | tool:read | read | none | available | @deepseek-ai/dsh-tool-fs | local | 3 | object{lines:array<object{number:number,text:string}>,offset:number,path:string,totalLines:number} |
 | tool:read_browser | network | remote | available | ds-bot | external | 1 | string |
 | tool:read_document | unknown | unknown | available | — | unknown | 3 | string |
@@ -109,69 +67,33 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 | tool:request_connector | network | remote | available | ds-bot | external | 2 | string |
 | tool:request_secret | local-write | local | available | ds-bot | local | 4 | string |
 | tool:retry_connector | network | remote | available | ds-bot | external | 1 | string |
-| tool:run_code | unknown | unknown | available | — | unknown | 3 | object{} |
 | tool:save_capability | local-write | local | available | ds-bot | team | 11 | string |
 | tool:schedule_create | local-write | local | available | @deepseek-ai/dsh-tool-schedule | session | 4 | — |
 | tool:schedule_edit | local-write | local | available | @deepseek-ai/dsh-tool-schedule | session | 8 | — |
 | tool:schedule_list | read | none | available | @deepseek-ai/dsh-tool-schedule | session | 3 | — |
 | tool:schedule_script | unknown | unknown | available | — | unknown | 9 | object{} |
 | tool:schedule_view | read | none | available | @deepseek-ai/dsh-tool-schedule | session | 1 | — |
-| tool:send_message | unknown | unknown | available | — | unknown | 2 | object{messageId:string} |
-| tool:session_event_read | unknown | unknown | available | — | unknown | 4 | string |
-| tool:session_event_search | unknown | unknown | available | — | unknown | 8 | string |
-| tool:session_event_trace | unknown | unknown | available | — | unknown | 2 | string |
-| tool:session_search | unknown | unknown | available | — | unknown | 13 | string |
-| tool:session_send_message | unknown | unknown | available | — | unknown | 2 | object{message_id:string} |
-| tool:session_trace | unknown | unknown | available | — | unknown | 1 | string |
-| tool:shotcraft_search | unknown | unknown | available | — | unknown | 6 | object{details:string,summary:string} |
-| tool:show_view | read | none | available | ds-bot | session | 4 | string |
+| tool:show_view | read | none | available | ds-bot | session | 6 | string |
 | tool:skill | read | none | available | @deepseek-ai/dsh-tool-skill | session | 1 | object{content:string,name:string,provider:string,resourceBase:union<object{description:string,kind:string}\|object{host:string,kind:string,path:string}\|object{kind:string,url:string}>} |
-| tool:stop_bot | unknown | unknown | available | — | unknown | 2 | string |
-| tool:str_replace_editor | unknown | unknown | available | — | unknown | 7 | string |
-| tool:team_task_create | unknown | unknown | available | — | unknown | 4 | — |
-| tool:team_task_get | unknown | unknown | available | — | unknown | 1 | — |
-| tool:team_task_list | unknown | unknown | available | — | unknown | 6 | — |
-| tool:team_task_update | unknown | unknown | available | — | unknown | 8 | — |
 | tool:terminal_close | local-write | local | available | @deepseek-ai/dsh-terminal-panel | session | 1 | object{outcome:string,sessionId:string} |
 | tool:terminal_list | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 0 | array<object{name:string,pid:number,sessionId:string,status:union<object{exitCode:union<null\|number>,kind:string,signal:union<null\|string>}\|object{kind:string}>,type:string}> |
 | tool:terminal_open | local-write | local | available | @deepseek-ai/dsh-terminal-panel | session | 3 | object{motd:string,name:string,pid:number,sessionId:string,status:union<object{exitCode:union<null\|number>,kind:string,signal:union<null\|string>}\|object{kind:string}>,type:string} |
 | tool:terminal_read | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 3 | object{lineBegin:number,lineEnd:number,text:string,totalLines:number,truncated:boolean} |
 | tool:terminal_send | unknown | local | available | @deepseek-ai/dsh-terminal-panel | session | 4 | — |
 | tool:terminal_signal | local-write | local | available | @deepseek-ai/dsh-terminal-panel | session | 2 | object{delivered:boolean,targetPgid:number} |
-| tool:timeline_pull | unknown | unknown | available | — | unknown | 0 | object{content:string} |
-| tool:timeline_read | unknown | unknown | available | — | unknown | 6 | object{content:string} |
-| tool:timeline_reply | unknown | unknown | available | — | unknown | 2 | object{content:string} |
-| tool:timeline_tasks | unknown | unknown | available | — | unknown | 2 | object{content:string,receipt:unknown} |
-| tool:timeline_tree | unknown | unknown | available | — | unknown | 4 | object{content:string} |
 | tool:todo_write | local-write | local | available | @deepseek-ai/dsh-tool-todo | session | 1 | object{counts:object{completed:number,inProgress:number,pending:number},todos:array<object{content:string,status:string}>} |
 | tool:update_bot | local-write | local | available | ds-bot | team | 11 | string |
-| tool:update_goal | unknown | unknown | available | — | unknown | 6 | union<object{activation:string,goal:object{blockedReason:object{code:string,message:string},id:string,maxGoalRounds:number,objective:string,phase:string,revision:number,roundsStarted:number}}\|object{goal:null}> |
 | tool:update_group | unknown | unknown | available | — | unknown | 11 | string |
-| tool:use_pack | unknown | unknown | available | — | unknown | 2 | — |
 | tool:user_terminal_list | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 0 | array<object{cwd:string,id:string,running:string,title:string}> |
 | tool:user_terminal_read | read | none | available | @deepseek-ai/dsh-terminal-panel | session | 2 | object{lineBegin:number,lineEnd:number,text:string,totalLines:number,truncated:boolean} |
-| tool:vault_shell | unknown | unknown | available | — | unknown | 6 | — |
-| tool:wait_agent | unknown | unknown | available | — | unknown | 1 | object{timedOut:boolean} |
-| tool:wait_for_script | unknown | unknown | available | — | unknown | 2 | object{} |
 | tool:web_fetch | network | remote | available | @deepseek-ai/dsh-tool-web | external | 1 | object{body:object{content:string,kind:string},statusCode:number,truncated:boolean,url:string} |
 | tool:web_search | network | remote | available | @deepseek-ai/dsh-tool-web | external | 1 | object{content:string,sources:array<object{publishedAt:string,snippet:string,summary:string,title:string,url:string}>,truncated:boolean} |
 | tool:write | local-write | local | available | @deepseek-ai/dsh-tool-fs | local | 4 | object{after:string,before:union<null\|string>,operation:string,path:string} |
-| tool:x_bookmark_post | unknown | unknown | available | — | unknown | 2 | string |
-| tool:x_delete_tweet | unknown | unknown | available | — | unknown | 1 | string |
-| tool:x_get_bookmarks | unknown | unknown | available | — | unknown | 1 | string |
-| tool:x_get_dms | unknown | unknown | available | — | unknown | 1 | string |
-| tool:x_get_home_timeline | unknown | unknown | available | — | unknown | 1 | string |
-| tool:x_get_me | unknown | unknown | available | — | unknown | 0 | string |
-| tool:x_get_mentions | unknown | unknown | available | — | unknown | 1 | string |
 | tool:x_get_thread | unknown | unknown | available | — | unknown | 2 | string |
 | tool:x_get_user | unknown | unknown | available | — | unknown | 3 | string |
-| tool:x_like_post | unknown | unknown | available | — | unknown | 2 | string |
-| tool:x_post_tweet | unknown | unknown | available | — | unknown | 3 | string |
-| tool:x_repost | unknown | unknown | available | — | unknown | 2 | string |
 | tool:x_search_posts | unknown | unknown | available | — | unknown | 7 | string |
-| tool:x_send_dm | unknown | unknown | available | — | unknown | 2 | string |
 
-## MCP servers and their tools (122)
+## MCP servers and their tools (110)
 
 | id | side effect | writes | availability | scope | params | out |
 |---|---|---|---|---|---|---|
@@ -220,83 +142,71 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 | mcp:github.update_pull_request | network | remote | available | repo | 10 | — |
 | mcp:github.update_pull_request_branch | network | remote | available | repo | 4 | — |
 | mcp:notion | network | remote | connected | notion | 0 | — |
-| mcp:notion.notion-calendar-cancel-events | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-calendar-create-events | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-calendar-list-calendar-resources | network | remote | available | notion | 8 | — |
-| mcp:notion.notion-calendar-list-calendars | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-calendar-list-contacts | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-calendar-list-coworkers-events | network | remote | available | notion | 6 | — |
-| mcp:notion.notion-calendar-list-events | network | remote | available | notion | 6 | — |
-| mcp:notion.notion-calendar-update-events | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-complete-mcp-setup | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-convert-page-to-skill | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-convert-to-meetings-database | network | remote | available | notion | 5 | — |
-| mcp:notion.notion-create-attachment | network | remote | available | notion | 7 | — |
-| mcp:notion.notion-create-comment | network | remote | available | notion | 8 | — |
-| mcp:notion.notion-create-database | network | remote | available | notion | 8 | — |
-| mcp:notion.notion-create-file-upload | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-create-folder | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-create-meeting-note | network | remote | available | notion | 6 | — |
-| mcp:notion.notion-create-pages | network | remote | available | notion | 7 | — |
-| mcp:notion.notion-create-suggested-edit | network | remote | available | notion | 8 | — |
-| mcp:notion.notion-create-view | network | remote | available | notion | 10 | — |
-| mcp:notion.notion-delete-comment | destructive | remote | available | notion | 3 | — |
-| mcp:notion.notion-delete-databases | destructive | remote | available | notion | 4 | — |
-| mcp:notion.notion-delete-pages | destructive | remote | available | notion | 4 | — |
-| mcp:notion.notion-download-attachment | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-download-skill | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-duplicate-page | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-fetch | network | none | available | notion | 6 | — |
-| mcp:notion.notion-get-async-task | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-comments | network | none | available | notion | 6 | — |
+| mcp:notion.notion-calendar-cancel-events | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-calendar-create-events | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-calendar-list-calendar-resources | network | remote | available | notion | 7 | — |
+| mcp:notion.notion-calendar-list-calendars | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-calendar-list-contacts | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-calendar-list-coworkers-events | network | remote | available | notion | 5 | — |
+| mcp:notion.notion-calendar-list-events | network | remote | available | notion | 5 | — |
+| mcp:notion.notion-calendar-update-events | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-complete-mcp-setup | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-convert-page-to-skill | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-convert-to-meetings-database | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-create-attachment | network | remote | available | notion | 6 | — |
+| mcp:notion.notion-create-comment | network | remote | available | notion | 7 | — |
+| mcp:notion.notion-create-database | network | remote | available | notion | 7 | — |
+| mcp:notion.notion-create-file-upload | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-create-folder | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-create-meeting-note | network | remote | available | notion | 5 | — |
+| mcp:notion.notion-create-pages | network | remote | available | notion | 6 | — |
+| mcp:notion.notion-create-suggested-edit | network | remote | available | notion | 7 | — |
+| mcp:notion.notion-create-view | network | remote | available | notion | 9 | — |
+| mcp:notion.notion-delete-comment | destructive | remote | available | notion | 2 | — |
+| mcp:notion.notion-delete-databases | destructive | remote | available | notion | 3 | — |
+| mcp:notion.notion-delete-pages | destructive | remote | available | notion | 3 | — |
+| mcp:notion.notion-download-attachment | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-download-skill | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-duplicate-page | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-fetch | network | none | available | notion | 5 | — |
+| mcp:notion.notion-get-async-task | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-comments | network | none | available | notion | 5 | — |
+| mcp:notion.notion-get-context | network | none | available | notion | 4 | — |
 | mcp:notion.notion-get-enabled-skills | network | none | available | notion | 2 | — |
-| mcp:notion.notion-get-file-download-urls | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-groups | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-self | network | none | available | notion | 2 | — |
-| mcp:notion.notion-get-session-status | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-setup-guide | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-sidebar-tabs | network | none | available | notion | 2 | — |
-| mcp:notion.notion-get-suggested-edit | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-teams | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-tool-access | network | none | available | notion | 3 | — |
-| mcp:notion.notion-get-users | network | none | available | notion | 6 | — |
-| mcp:notion.notion-get-version-changes | network | none | available | notion | 7 | — |
-| mcp:notion.notion-link-meeting-note-to-calendar-event | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-list-favorite-pages | network | none | available | notion | 4 | — |
-| mcp:notion.notion-list-page-backlinks | network | none | available | notion | 6 | — |
-| mcp:notion.notion-list-private-pages | network | none | available | notion | 4 | — |
-| mcp:notion.notion-list-recent-pages | network | none | available | notion | 4 | — |
-| mcp:notion.notion-list-session-events | network | none | available | notion | 6 | — |
-| mcp:notion.notion-list-shared-pages | network | none | available | notion | 4 | — |
-| mcp:notion.notion-memory-search | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-move-pages | network | remote | available | notion | 5 | — |
-| mcp:notion.notion-query-data-sources | network | none | available | notion | 3 | — |
-| mcp:notion.notion-query-meeting-notes | network | none | available | notion | 3 | — |
-| mcp:notion.notion-query-multiple-data-sources | network | none | available | notion | 6 | — |
-| mcp:notion.notion-query-sessions | network | none | available | notion | 7 | — |
-| mcp:notion.notion-read-session-event | network | none | available | notion | 4 | — |
-| mcp:notion.notion-resolve-suggested-edit | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-restore-pages | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-restore-version | network | remote | available | notion | 7 | — |
-| mcp:notion.notion-search | network | none | available | notion | 11 | — |
-| mcp:notion.notion-search-agents | network | none | available | notion | 6 | — |
-| mcp:notion.notion-search-sessions | network | none | available | notion | 4 | — |
-| mcp:notion.notion-send-message-to-session | spend | remote | available | notion | 4 | — |
-| mcp:notion.notion-set-comment-reaction | network | remote | available | notion | 5 | — |
-| mcp:notion.notion-set-discussion-resolved | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-spawn-session | spend | remote | available | notion | 4 | — |
-| mcp:notion.notion-stop-session | spend | remote | available | notion | 3 | — |
-| mcp:notion.notion-update-comment | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-update-data-source | network | remote | available | notion | 9 | — |
-| mcp:notion.notion-update-folder | network | remote | available | notion | 7 | — |
-| mcp:notion.notion-update-page | network | remote | available | notion | 19 | — |
-| mcp:notion.notion-update-page-favorites | network | remote | available | notion | 5 | — |
-| mcp:notion.notion-update-sidebar-tabs | network | remote | available | notion | 3 | — |
-| mcp:notion.notion-update-skill-settings | network | remote | available | notion | 4 | — |
-| mcp:notion.notion-update-view | network | remote | available | notion | 5 | — |
-| mcp:notion.notion-upload-skill | network | remote | available | notion | 7 | — |
-| mcp:notion.notion-view-version | network | none | available | notion | 5 | — |
-| mcp:notion.notion-wait-session | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-get-file-content | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-file-download-urls | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-groups | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-self | network | none | available | notion | 1 | — |
+| mcp:notion.notion-get-setup-guide | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-sidebar-tabs | network | none | available | notion | 1 | — |
+| mcp:notion.notion-get-suggested-edit | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-teams | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-tool-access | network | none | available | notion | 2 | — |
+| mcp:notion.notion-get-users | network | none | available | notion | 5 | — |
+| mcp:notion.notion-get-version-changes | network | none | available | notion | 6 | — |
+| mcp:notion.notion-link-meeting-note-to-calendar-event | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-list-page-backlinks | network | none | available | notion | 5 | — |
+| mcp:notion.notion-list-pages | network | none | available | notion | 4 | — |
+| mcp:notion.notion-memory-search | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-move-pages | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-query-data-sources | network | none | available | notion | 2 | — |
+| mcp:notion.notion-query-meeting-notes | network | none | available | notion | 2 | — |
+| mcp:notion.notion-resolve-suggested-edit | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-restore-pages | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-restore-version | network | remote | available | notion | 6 | — |
+| mcp:notion.notion-search | network | none | available | notion | 10 | — |
+| mcp:notion.notion-set-comment-reaction | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-set-discussion-resolved | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-update-comment | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-update-data-source | network | remote | available | notion | 8 | — |
+| mcp:notion.notion-update-folder | network | remote | available | notion | 6 | — |
+| mcp:notion.notion-update-page | network | remote | available | notion | 18 | — |
+| mcp:notion.notion-update-page-favorites | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-update-sidebar-tabs | network | remote | available | notion | 2 | — |
+| mcp:notion.notion-update-skill-settings | network | remote | available | notion | 3 | — |
+| mcp:notion.notion-update-view | network | remote | available | notion | 4 | — |
+| mcp:notion.notion-upload-skill | network | remote | available | notion | 6 | — |
+| mcp:notion.notion-view-version | network | none | available | notion | 4 | — |
 
 ## Installed plugins and bundles (15)
 
@@ -348,27 +258,27 @@ Counts are published in one place, `docs/COUNTS.md`; this file lists the entries
 
 ## Semantic tags
 
-Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 1276 input fields and 268 output fields tagged.
+Controlled vocabulary: path, dir, url, query, pattern, text, content, code, json, id, name, offset, cursor, count, image, none; `unlabeled` means not decidable. 814 input fields and 123 output fields tagged.
 
 | tag | input fields | output fields |
 |---|---|---|
-| code | 23 | 0 |
-| content | 41 | 11 |
-| count | 171 | 26 |
-| cursor | 7 | 0 |
-| dir | 26 | 2 |
-| id | 99 | 4 |
-| image | 11 | 5 |
-| json | 102 | 39 |
-| name | 207 | 2 |
-| none | 131 | 19 |
-| offset | 18 | 1 |
-| path | 44 | 10 |
+| code | 16 | 0 |
+| content | 40 | 6 |
+| count | 82 | 11 |
+| cursor | 4 | 0 |
+| dir | 19 | 1 |
+| id | 130 | 2 |
+| image | 9 | 3 |
+| json | 66 | 16 |
+| name | 107 | 2 |
+| none | 84 | 12 |
+| offset | 17 | 1 |
+| path | 20 | 5 |
 | pattern | 3 | 0 |
-| query | 46 | 4 |
-| text | 66 | 33 |
-| unlabeled | 236 | 104 |
-| url | 45 | 8 |
+| query | 34 | 3 |
+| text | 41 | 11 |
+| unlabeled | 111 | 46 |
+| url | 31 | 4 |
 
 Scopes: local, repo, notion, memory, team, session, job, connector, external, unknown. Refinements: local-file, local-dir, repo-file, repo-dir.
 
@@ -380,22 +290,22 @@ Scopes: local, repo, notion, memory, team, session, job, connector, external, un
 | local-dir | 6 | 1 |
 | local-file | 5 | 5 |
 | memory | 14 | 3 |
-| notion | 341 | 0 |
+| notion | 158 | 0 |
 | repo | 232 | 0 |
 | repo-dir | 2 | 0 |
 | repo-file | 7 | 0 |
-| session | 66 | 37 |
+| session | 68 | 37 |
 | team | 39 | 11 |
-| unknown | 485 | 164 |
+| unknown | 204 | 19 |
 
 ## Blind spots
 
-- Output schemas: statically exportable for 142/161 DSH/DS Bot tools; the other 19 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).
-- MCP output schemas: 0 of 120 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.
+- Output schemas: statically exportable for 75/83 DSH/DS Bot tools; the other 8 are null with a per-entry reason (computed tool names, non-literal schema expressions, or no installed source).
+- MCP output schemas: 0 of 108 MCP tools have one. They come from one recorded read-only `tools/list` per server (tools/mcp-tools-list.mjs); each null MCP entry states whether the server declared nothing, or the probe could not read it. See docs/MCP-OUTPUT.md.
 - Costs: token, latency and billing figures are not measured; billing is a static label (external|none), the rest is "unknown".
 - Loader activation: per-row status (schema/inactive/absent) from Config.listConfigs was not captured, so availability is "installed/mounted", not "active".
 - Active preset: the preset this session runs cannot be read from the filesystem, so presets are listed as declared, not as active.
 - Skills: the list is the session skill catalog snapshot; a skill installed but not offered to this agent is not listed.
 - MCP: only servers whose tools reached this agent are listed; a configured-but-broken server is invisible here.
 - Plugin to tool ownership: tool source packages are inferred from the shipped layout or a curated table; null means unknown.
-- Raw tool snapshot: 281 name(s) listed, 0 excluded because no installed package registers them.
+- Raw tool snapshot: 284 name(s) listed, 0 excluded because no installed package registers them.
