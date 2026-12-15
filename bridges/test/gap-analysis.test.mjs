@@ -46,3 +46,38 @@ test('gap analysis aggregates bridge families instead of raw prefixed ids', () =
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+test('--suggest ranks bridge families by the edges they would rescue', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capmap-gap-suggest-'))
+  try {
+    for (const entry of ['capabilities.json', 'edges.json', 'bridges', 'lib', 'capmap.manifest.json']) {
+      fs.cpSync(path.join(ROOT, entry), path.join(tmp, entry), { recursive: true })
+    }
+    const json = spawnSync(process.execPath, ['bridges/gap-analysis.mjs', '--stdout', '--json', '--suggest'], {
+      cwd: tmp,
+      encoding: 'utf8',
+      env: process.env,
+    })
+    assert.equal(json.status, 0, json.stderr)
+    const report = JSON.parse(json.stdout.slice(json.stdout.indexOf('{')))
+    assert.ok(Array.isArray(report.suggestions) && report.suggestions.length > 0)
+    for (let i = 1; i < report.suggestions.length; i++) {
+      assert.ok(
+        report.suggestions[i - 1].edgesRescued >= report.suggestions[i].edgesRescued,
+        'suggestions must be sorted by edges rescued',
+      )
+    }
+    const top = report.suggestions[0]
+    assert.equal(top.edgesRescued, top.wouldCleanExistingTypeOnlyEdges + top.wouldUnlockNewPairs)
+    const human = spawnSync(process.execPath, ['bridges/gap-analysis.mjs', '--stdout', '--suggest'], {
+      cwd: tmp,
+      encoding: 'utf8',
+      env: process.env,
+    })
+    assert.equal(human.status, 0, human.stderr)
+    assert.match(human.stdout, /suggestions \(ranked by edges rescued/)
+    assert.match(human.stdout, new RegExp(top.bridge))
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})

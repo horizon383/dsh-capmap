@@ -55,9 +55,11 @@ Then try:
 
 ```bash
 node tools/cap.mjs chain read write          # safe mode: refuses unfilled required fields
+node tools/cap.mjs why read write            # where a pair is blocked, with reason codes
+node tools/cap.mjs doctor                    # ledger harness version vs the install
 node tools/run-spec.mjs chains/local-roundtrip.json   # executes pure bridges, asserts byte equality
 node tools/render-recipe.mjs chains/local-to-repo.json # renders an agent recipe
-node tools/eval-smoke.mjs                    # re-runs the 10-task evaluation smoke
+node tools/eval-smoke.mjs                    # re-runs the evaluation smoke (docs/eval/tasks.json)
 ```
 
 How well the map answers those questions is measured, not asserted: see

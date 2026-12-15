@@ -51,6 +51,28 @@ Exit 1 is deliberately *not* "the command failed": an empty plan is a normal
 answer. A caller should parse stdout whenever it is JSON, and treat the code as a
 classification.
 
+## `node tools/cap.mjs why <from> <to> --json`
+
+Answers where a pair is blocked, not just whether a path exists.
+
+| field | type | meaning |
+|---|---|---|
+| `contract` | `"capmap-why-json/1"` | bumped when a field below changes meaning |
+| `reachable` | boolean | a safe path exists |
+| `reasonCodes` | string[] | stable enum: `type-only-edge`, `destructive-target`, `required-fields`, `no-path`, `unknown-start`, `unknown-end` |
+| `requiredGates` / `requiredFlags` | string[] | the minimal waiver set that would open a path (`loose` / `allowDestructive` / `allowIncomplete` and their CLI flags) |
+| `blockers` | `{code, hop, detail}[]` | one entry per violation on the minimal-waiver route |
+| `path` | `{hop, from, to, edge, coverage, sideEffects, irreversible}[]` | the safe route, or the minimal-waiver route |
+
+Exit codes: `0` reachable, `1` blocked or no path, `2` unknown endpoint.
+
+## `node tools/cap.mjs doctor`
+
+Compares `capabilities.json` `harness.version` with the install it is run against
+(`--install <dir>` or `DSH_INSTALL_DIR`). Exit `0` equal, `1` mismatch (the two
+versions are printed), `2` no readable install. It also warns when the tool
+snapshot is stale.
+
 ## Ledger and graph versions
 
 `capabilities.json` carries a `format` and a content-addressed `contentHash`

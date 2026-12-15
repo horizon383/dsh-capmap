@@ -188,6 +188,8 @@ if (!command || command === 'help' || command === '--help') {
       '  node tools/cap.mjs compose <tool-id>',
       '  node tools/cap.mjs inputs <tool-id>',
       '  node tools/cap.mjs chain <from> <to>',
+      '  node tools/cap.mjs why <from> <to>       why a pair connects or where it is blocked (reason codes)',
+      '  node tools/cap.mjs doctor                compare the ledger harness version with the install',
       '  node tools/cap.mjs plan "<goal>"',
       '',
       'add --json for machine-readable output, --all to list every edge',
@@ -405,6 +407,127 @@ if (command === 'chain') {
   const networks = safePath.filter((step) => byId.get(step.edge.to)?.sideEffects === 'network').length
   if (networks) console.log(`note: ${networks} hop(s) are network calls; every hop above is annotated.`)
   process.exit(0)
+}
+
+if (command === 'why') {
+  const from = resolveId(args[1])
+  const to = resolveId(args[2])
+  if (!from || !to) {
+    console.error('usage: node tools/cap.mjs why <from-tool> <to-tool> [--json]')
+    process.exit(2)
+  }
+  const search = graph()
+  const why = search.whyPath(from, to)
+  const flagOf = { loose: '--loose', allowDestructive: '--allow-destructive', allowIncomplete: '--allow-incomplete' }
+  if (
+    out({
+      command: 'why',
+      contract: 'capmap-why-json/1',
+      from,
+      to,
+      reachable: why.reachable,
+      reasonCodes: why.reasonCodes,
+      requiredGates: why.requiredGates,
+      requiredFlags: why.requiredGates.map((gate) => flagOf[gate]),
+      blockers: why.blockers,
+      path: why.path.map((step) => ({
+        hop: step.hop,
+        from: step.from,
+        to: step.to,
+        edge: step.edge,
+        coverage: step.coverage,
+        sideEffects: step.sideEffects,
+        irreversible: step.irreversible,
+      })),
+    })
+  ) {
+    process.exit(why.reachable ? 0 : 1)
+  }
+
+  const unknown = why.reasonCodes.some((code) => code === 'unknown-start' || code === 'unknown-end')
+  if (unknown) {
+    console.log(`why ${from} -> ${to}: unknown endpoint (${why.reasonCodes.join(', ')}).`)
+    process.exit(2)
+  }
+  if (why.reachable) {
+    console.log(`why ${from} -> ${to}: reachable in ${why.path.length} hop(s) in safe mode.`)
+    for (const step of why.path) {
+      const mapping = step.edge.mappings[0]
+      const left = mapping.fromField ?? 'whole output'
+      console.log(
+        `  ${step.hop}. ${step.from} -> ${step.to} [${step.edge.confidence}] ${left} -> ${mapping.toField}; ` +
+          `required: ${step.coverage.status}`,
+      )
+    }
+    process.exit(0)
+  }
+  if (why.reasonCodes.includes('no-path')) {
+    console.log(
+      `why ${from} -> ${to}: no path within 4 hops, even with every waiver (--loose --allow-destructive --allow-incomplete).`,
+    )
+    process.exit(1)
+  }
+  console.log(
+    `why ${from} -> ${to}: blocked — ${why.reasonCodes.join(' + ')}; ` +
+      `needs ${why.requiredGates.map((gate) => flagOf[gate]).join(' ')}.`,
+  )
+  for (const blocker of why.blockers) console.log(`  ${blocker.detail}`)
+  process.exit(1)
+}
+
+if (command === 'doctor') {
+  const installAt = argv.indexOf('--install')
+  const installDir =
+    installAt >= 0 && argv[installAt + 1] ? argv[installAt + 1] : (process.env.DSH_INSTALL_DIR ?? '')
+  const ledgerVersion = ledger.harness?.version ?? null
+  let installVersion = null
+  let installError = null
+  if (!installDir) {
+    installError = 'no install directory: pass --install <dir> or set DSH_INSTALL_DIR'
+  } else {
+    const pkgFile = path.join(installDir, 'package.json')
+    try {
+      installVersion = JSON.parse(fs.readFileSync(pkgFile, 'utf8')).version ?? null
+      if (!installVersion) installError = `no version field in ${pkgFile}`
+    } catch (err) {
+      installError = `cannot read ${pkgFile}: ${String(err?.message ?? err)}`
+    }
+  }
+  const versionOk = !installError && ledgerVersion !== null && ledgerVersion === installVersion
+  const snapshotStale = ledger.snapshot?.stale === true
+  if (
+    out({
+      command: 'doctor',
+      ok: versionOk,
+      ledgerVersion,
+      installVersion,
+      installError,
+      snapshotStale,
+      snapshotVersion: ledger.snapshot?.harnessVersion ?? null,
+      targetHarnessVersion: ledger.snapshot?.targetHarnessVersion ?? null,
+    })
+  ) {
+    process.exit(installError ? 2 : versionOk ? 0 : 1)
+  }
+  if (installError) {
+    console.error(`doctor: ${installError}`)
+    process.exit(2)
+  }
+  console.log(`harness: ledger ${ledgerVersion} · install ${installVersion}`)
+  if (!versionOk) {
+    console.error(
+      `doctor: harness version mismatch — the ledger was built against DSH ${ledgerVersion}, ` +
+        `the install is ${installVersion}; re-run the scan.`,
+    )
+  }
+  if (snapshotStale) {
+    console.log(
+      `warning: raw tool snapshot is ${ledger.snapshot?.harnessVersion} (target ${ledger.snapshot?.targetHarnessVersion}); ` +
+        'the tool list may not match this install.',
+    )
+  }
+  if (versionOk) console.log('doctor: ok')
+  process.exit(versionOk ? 0 : 1)
 }
 
 if (command === 'plan') {

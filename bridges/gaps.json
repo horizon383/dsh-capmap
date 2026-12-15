@@ -4,7 +4,7 @@
     "edges": "edges.json"
   },
   "cleanEdges": 76,
-  "typeOnlyEdges": 1146,
+  "typeOnlyEdges": 1165,
   "candidateBridges": 68,
   "bridges": [
     {
@@ -398,6 +398,45 @@
       "edges": 23
     },
     {
+      "bridge": "text-to-file-content",
+      "kind": "data",
+      "signature": "text|content|code -> content|text|code",
+      "fieldPairs": 24,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "new_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "old_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:pwsh",
+          "fromField": "node",
+          "toField": "command",
+          "fromTag": "content",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 22
+    },
+    {
       "bridge": "whole-string:unlabeled->none",
       "kind": "data",
       "signature": "whole string -> none",
@@ -435,45 +474,6 @@
         }
       ],
       "edges": 22
-    },
-    {
-      "bridge": "text-to-file-content",
-      "kind": "data",
-      "signature": "text|content|code -> content|text|code",
-      "fieldPairs": 22,
-      "examples": [
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "node",
-          "toField": "new_string",
-          "fromTag": "content",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "node",
-          "toField": "old_string",
-          "fromTag": "content",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:pwsh",
-          "fromField": "node",
-          "toField": "command",
-          "fromTag": "content",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
-        }
-      ],
-      "edges": 20
     },
     {
       "bridge": "path-scope-map:local-file->repo-file",
@@ -671,6 +671,84 @@
       "edges": 12
     },
     {
+      "bridge": "join-string-array",
+      "kind": "data",
+      "signature": "string[] -> string",
+      "fieldPairs": 14,
+      "examples": [
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:glob",
+          "to": "tool:pwsh",
+          "fromField": "paths",
+          "toField": "command",
+          "fromTag": "json",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 10
+    },
+    {
+      "bridge": "serialize-json",
+      "kind": "data",
+      "signature": "object -> string",
+      "fieldPairs": 13,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:pwsh",
+          "fromField": "pythonDistributions",
+          "toField": "command",
+          "fromTag": "json",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 9
+    },
+    {
       "bridge": "scope-adapter:text:session->notion",
       "kind": "policy",
       "signature": "text scope adapter: text:session->notion",
@@ -747,45 +825,6 @@
         }
       ],
       "edges": 9
-    },
-    {
-      "bridge": "join-string-array",
-      "kind": "data",
-      "signature": "string[] -> string",
-      "fieldPairs": 12,
-      "examples": [
-        {
-          "from": "tool:glob",
-          "to": "tool:edit",
-          "fromField": "paths",
-          "toField": "new_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:glob",
-          "to": "tool:edit",
-          "fromField": "paths",
-          "toField": "old_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:glob",
-          "to": "tool:pwsh",
-          "fromField": "paths",
-          "toField": "command",
-          "fromTag": "json",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
-        }
-      ],
-      "edges": 8
     },
     {
       "bridge": "whole-string:text->none",
@@ -905,40 +944,40 @@
       "edges": 8
     },
     {
-      "bridge": "serialize-json",
+      "bridge": "parse-json",
       "kind": "data",
-      "signature": "object -> string",
-      "fieldPairs": 11,
+      "signature": "string -> object",
+      "fieldPairs": 7,
       "examples": [
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "pythonDistributions",
-          "toField": "new_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:present",
+          "to": "tool:show_view",
+          "fromField": "files[].description",
+          "toField": "view",
+          "fromTag": "text",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         },
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "pythonDistributions",
-          "toField": "old_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:skill",
+          "to": "tool:show_view",
+          "fromField": "content",
+          "toField": "view",
+          "fromTag": "content",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         },
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:pwsh",
-          "fromField": "pythonDistributions",
-          "toField": "command",
-          "fromTag": "json",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:terminal_close",
+          "to": "tool:show_view",
+          "fromField": "outcome",
+          "toField": "view",
+          "fromTag": "none",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         }
       ],
       "edges": 7
@@ -1022,40 +1061,40 @@
       "edges": 6
     },
     {
-      "bridge": "parse-json",
-      "kind": "data",
-      "signature": "string -> object",
+      "bridge": "scope-adapter:content:session->repo",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->repo",
       "fieldPairs": 6,
       "examples": [
         {
-          "from": "tool:present",
-          "to": "tool:show_view",
-          "fromField": "files[].description",
-          "toField": "view",
-          "fromTag": "text",
-          "toTag": "url",
+          "from": "tool:skill",
+          "to": "mcp:github.add_comment_to_pending_review",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         },
         {
           "from": "tool:skill",
-          "to": "tool:show_view",
+          "to": "mcp:github.create_or_update_file",
           "fromField": "content",
-          "toField": "view",
+          "toField": "content",
           "fromTag": "content",
-          "toTag": "url",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         },
         {
-          "from": "tool:terminal_close",
-          "to": "tool:show_view",
-          "fromField": "outcome",
-          "toField": "view",
-          "fromTag": "none",
-          "toTag": "url",
+          "from": "tool:skill",
+          "to": "mcp:github.update_issue_comment",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         }
       ],
       "edges": 6
@@ -1173,6 +1212,45 @@
           "toTag": "text",
           "fromScope": "local",
           "toScope": "repo"
+        }
+      ],
+      "edges": 4
+    },
+    {
+      "bridge": "scope-adapter:content:session->external",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->external",
+      "fieldPairs": 4,
+      "examples": [
+        {
+          "from": "tool:skill",
+          "to": "tool:mail_draft",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
+        },
+        {
+          "from": "tool:skill",
+          "to": "tool:mail_send",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
+        },
+        {
+          "from": "tool:todo_write",
+          "to": "tool:mail_draft",
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
         }
       ],
       "edges": 4
@@ -1451,45 +1529,6 @@
       "edges": 3
     },
     {
-      "bridge": "scope-adapter:content:session->repo",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->repo",
-      "fieldPairs": 3,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.add_comment_to_pending_review",
-          "fromField": "content",
-          "toField": "body",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        },
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.create_or_update_file",
-          "fromField": "content",
-          "toField": "content",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        },
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.update_issue_comment",
-          "fromField": "content",
-          "toField": "body",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        }
-      ],
-      "edges": 3
-    },
-    {
       "bridge": "scope-adapter:content:external->repo",
       "kind": "policy",
       "signature": "text scope adapter: content:external->repo",
@@ -1665,30 +1704,59 @@
       "edges": 2
     },
     {
-      "bridge": "scope-adapter:content:session->external",
+      "bridge": "scope-adapter:content:session->notion",
       "kind": "policy",
-      "signature": "text scope adapter: content:session->external",
+      "signature": "text scope adapter: content:session->notion",
       "fieldPairs": 2,
       "examples": [
         {
           "from": "tool:skill",
-          "to": "tool:mail_draft",
+          "to": "mcp:notion.notion-update-comment",
           "fromField": "content",
-          "toField": "body",
+          "toField": "markdown",
           "fromTag": "content",
           "toTag": "content",
           "fromScope": "session",
-          "toScope": "external"
+          "toScope": "notion"
         },
         {
-          "from": "tool:skill",
-          "to": "tool:mail_send",
-          "fromField": "content",
-          "toField": "body",
+          "from": "tool:todo_write",
+          "to": "mcp:notion.notion-update-comment",
+          "fromField": "todos[].content",
+          "toField": "markdown",
           "fromTag": "content",
           "toTag": "content",
           "fromScope": "session",
-          "toScope": "external"
+          "toScope": "notion"
+        }
+      ],
+      "edges": 2
+    },
+    {
+      "bridge": "scope-adapter:content:session->local",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->local",
+      "fieldPairs": 2,
+      "examples": [
+        {
+          "from": "tool:skill",
+          "to": "tool:write",
+          "fromField": "content",
+          "toField": "content",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:todo_write",
+          "to": "tool:write",
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "local"
         }
       ],
       "edges": 2
@@ -1918,44 +1986,6 @@
           "toTag": "text",
           "fromScope": "local",
           "toScope": "session"
-        }
-      ],
-      "edges": 1
-    },
-    {
-      "bridge": "scope-adapter:content:session->notion",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->notion",
-      "fieldPairs": 1,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "mcp:notion.notion-update-comment",
-          "fromField": "content",
-          "toField": "markdown",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion"
-        }
-      ],
-      "edges": 1
-    },
-    {
-      "bridge": "scope-adapter:content:session->local",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->local",
-      "fieldPairs": 1,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "tool:write",
-          "fromField": "content",
-          "toField": "content",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "local"
         }
       ],
       "edges": 1
@@ -2562,6 +2592,45 @@
       "edges": 23
     },
     {
+      "bridge": "text-to-file-content",
+      "kind": "data",
+      "signature": "text|content|code -> content|text|code",
+      "fieldPairs": 24,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "new_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "old_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:pwsh",
+          "fromField": "node",
+          "toField": "command",
+          "fromTag": "content",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 22
+    },
+    {
       "bridge": "whole-string:unlabeled->none",
       "kind": "data",
       "signature": "whole string -> none",
@@ -2599,45 +2668,6 @@
         }
       ],
       "edges": 22
-    },
-    {
-      "bridge": "text-to-file-content",
-      "kind": "data",
-      "signature": "text|content|code -> content|text|code",
-      "fieldPairs": 22,
-      "examples": [
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "node",
-          "toField": "new_string",
-          "fromTag": "content",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "node",
-          "toField": "old_string",
-          "fromTag": "content",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:pwsh",
-          "fromField": "node",
-          "toField": "command",
-          "fromTag": "content",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
-        }
-      ],
-      "edges": 20
     },
     {
       "bridge": "path-scope-map:local-file->repo-file",
@@ -2835,6 +2865,84 @@
       "edges": 12
     },
     {
+      "bridge": "join-string-array",
+      "kind": "data",
+      "signature": "string[] -> string",
+      "fieldPairs": 14,
+      "examples": [
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:glob",
+          "to": "tool:pwsh",
+          "fromField": "paths",
+          "toField": "command",
+          "fromTag": "json",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 10
+    },
+    {
+      "bridge": "serialize-json",
+      "kind": "data",
+      "signature": "object -> string",
+      "fieldPairs": 13,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:pwsh",
+          "fromField": "pythonDistributions",
+          "toField": "command",
+          "fromTag": "json",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ],
+      "edges": 9
+    },
+    {
       "bridge": "scope-adapter:text:session->notion",
       "kind": "policy",
       "signature": "text scope adapter: text:session->notion",
@@ -2911,45 +3019,6 @@
         }
       ],
       "edges": 9
-    },
-    {
-      "bridge": "join-string-array",
-      "kind": "data",
-      "signature": "string[] -> string",
-      "fieldPairs": 12,
-      "examples": [
-        {
-          "from": "tool:glob",
-          "to": "tool:edit",
-          "fromField": "paths",
-          "toField": "new_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:glob",
-          "to": "tool:edit",
-          "fromField": "paths",
-          "toField": "old_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
-        },
-        {
-          "from": "tool:glob",
-          "to": "tool:pwsh",
-          "fromField": "paths",
-          "toField": "command",
-          "fromTag": "json",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
-        }
-      ],
-      "edges": 8
     },
     {
       "bridge": "whole-string:text->none",
@@ -3069,40 +3138,40 @@
       "edges": 8
     },
     {
-      "bridge": "serialize-json",
+      "bridge": "parse-json",
       "kind": "data",
-      "signature": "object -> string",
-      "fieldPairs": 11,
+      "signature": "string -> object",
+      "fieldPairs": 7,
       "examples": [
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "pythonDistributions",
-          "toField": "new_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:present",
+          "to": "tool:show_view",
+          "fromField": "files[].description",
+          "toField": "view",
+          "fromTag": "text",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         },
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:edit",
-          "fromField": "pythonDistributions",
-          "toField": "old_string",
-          "fromTag": "json",
-          "toTag": "text",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:skill",
+          "to": "tool:show_view",
+          "fromField": "content",
+          "toField": "view",
+          "fromTag": "content",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         },
         {
-          "from": "tool:load_workspace_dependencies",
-          "to": "tool:pwsh",
-          "fromField": "pythonDistributions",
-          "toField": "command",
-          "fromTag": "json",
-          "toTag": "code",
-          "fromScope": "local",
-          "toScope": "local"
+          "from": "tool:terminal_close",
+          "to": "tool:show_view",
+          "fromField": "outcome",
+          "toField": "view",
+          "fromTag": "none",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
         }
       ],
       "edges": 7
@@ -3186,40 +3255,40 @@
       "edges": 6
     },
     {
-      "bridge": "parse-json",
-      "kind": "data",
-      "signature": "string -> object",
+      "bridge": "scope-adapter:content:session->repo",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->repo",
       "fieldPairs": 6,
       "examples": [
         {
-          "from": "tool:present",
-          "to": "tool:show_view",
-          "fromField": "files[].description",
-          "toField": "view",
-          "fromTag": "text",
-          "toTag": "url",
+          "from": "tool:skill",
+          "to": "mcp:github.add_comment_to_pending_review",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         },
         {
           "from": "tool:skill",
-          "to": "tool:show_view",
+          "to": "mcp:github.create_or_update_file",
           "fromField": "content",
-          "toField": "view",
+          "toField": "content",
           "fromTag": "content",
-          "toTag": "url",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         },
         {
-          "from": "tool:terminal_close",
-          "to": "tool:show_view",
-          "fromField": "outcome",
-          "toField": "view",
-          "fromTag": "none",
-          "toTag": "url",
+          "from": "tool:skill",
+          "to": "mcp:github.update_issue_comment",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
           "fromScope": "session",
-          "toScope": "session"
+          "toScope": "repo"
         }
       ],
       "edges": 6
@@ -3337,6 +3406,45 @@
           "toTag": "text",
           "fromScope": "local",
           "toScope": "repo"
+        }
+      ],
+      "edges": 4
+    },
+    {
+      "bridge": "scope-adapter:content:session->external",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->external",
+      "fieldPairs": 4,
+      "examples": [
+        {
+          "from": "tool:skill",
+          "to": "tool:mail_draft",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
+        },
+        {
+          "from": "tool:skill",
+          "to": "tool:mail_send",
+          "fromField": "content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
+        },
+        {
+          "from": "tool:todo_write",
+          "to": "tool:mail_draft",
+          "fromField": "todos[].content",
+          "toField": "body",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "external"
         }
       ],
       "edges": 4
@@ -3615,45 +3723,6 @@
       "edges": 3
     },
     {
-      "bridge": "scope-adapter:content:session->repo",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->repo",
-      "fieldPairs": 3,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.add_comment_to_pending_review",
-          "fromField": "content",
-          "toField": "body",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        },
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.create_or_update_file",
-          "fromField": "content",
-          "toField": "content",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        },
-        {
-          "from": "tool:skill",
-          "to": "mcp:github.update_issue_comment",
-          "fromField": "content",
-          "toField": "body",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "repo"
-        }
-      ],
-      "edges": 3
-    },
-    {
       "bridge": "scope-adapter:content:external->repo",
       "kind": "policy",
       "signature": "text scope adapter: content:external->repo",
@@ -3829,30 +3898,59 @@
       "edges": 2
     },
     {
-      "bridge": "scope-adapter:content:session->external",
+      "bridge": "scope-adapter:content:session->notion",
       "kind": "policy",
-      "signature": "text scope adapter: content:session->external",
+      "signature": "text scope adapter: content:session->notion",
       "fieldPairs": 2,
       "examples": [
         {
           "from": "tool:skill",
-          "to": "tool:mail_draft",
+          "to": "mcp:notion.notion-update-comment",
           "fromField": "content",
-          "toField": "body",
+          "toField": "markdown",
           "fromTag": "content",
           "toTag": "content",
           "fromScope": "session",
-          "toScope": "external"
+          "toScope": "notion"
         },
         {
-          "from": "tool:skill",
-          "to": "tool:mail_send",
-          "fromField": "content",
-          "toField": "body",
+          "from": "tool:todo_write",
+          "to": "mcp:notion.notion-update-comment",
+          "fromField": "todos[].content",
+          "toField": "markdown",
           "fromTag": "content",
           "toTag": "content",
           "fromScope": "session",
-          "toScope": "external"
+          "toScope": "notion"
+        }
+      ],
+      "edges": 2
+    },
+    {
+      "bridge": "scope-adapter:content:session->local",
+      "kind": "policy",
+      "signature": "text scope adapter: content:session->local",
+      "fieldPairs": 2,
+      "examples": [
+        {
+          "from": "tool:skill",
+          "to": "tool:write",
+          "fromField": "content",
+          "toField": "content",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:todo_write",
+          "to": "tool:write",
+          "fromField": "todos[].content",
+          "toField": "content",
+          "fromTag": "content",
+          "toTag": "content",
+          "fromScope": "session",
+          "toScope": "local"
         }
       ],
       "edges": 2
@@ -4082,44 +4180,6 @@
           "toTag": "text",
           "fromScope": "local",
           "toScope": "session"
-        }
-      ],
-      "edges": 1
-    },
-    {
-      "bridge": "scope-adapter:content:session->notion",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->notion",
-      "fieldPairs": 1,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "mcp:notion.notion-update-comment",
-          "fromField": "content",
-          "toField": "markdown",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "notion"
-        }
-      ],
-      "edges": 1
-    },
-    {
-      "bridge": "scope-adapter:content:session->local",
-      "kind": "policy",
-      "signature": "text scope adapter: content:session->local",
-      "fieldPairs": 1,
-      "examples": [
-        {
-          "from": "tool:skill",
-          "to": "tool:write",
-          "fromField": "content",
-          "toField": "content",
-          "fromTag": "content",
-          "toTag": "content",
-          "fromScope": "session",
-          "toScope": "local"
         }
       ],
       "edges": 1
@@ -4363,7 +4423,7 @@
       "bridge": "text-to-file-content",
       "implemented": true,
       "existingTypeOnlyCleaned": 3,
-      "newPairsUnlocked": 20
+      "newPairsUnlocked": 22
     },
     {
       "bridge": "join-lines",
@@ -4388,5 +4448,264 @@
     "tool:write->mcp:notion.notion-create-file-upload"
   ],
   "cleanedTypeOnlyEdges": 39,
-  "projectedClean": 125
+  "projectedClean": 125,
+  "suggestions": [
+    {
+      "bridge": "whole-string",
+      "implemented": false,
+      "kind": "data",
+      "signature": "whole string -> id",
+      "wouldCleanExistingTypeOnlyEdges": 787,
+      "wouldUnlockNewPairs": 782,
+      "edgesRescued": 1569,
+      "examples": [
+        {
+          "from": "tool:answer_work",
+          "to": "tool:cancel_work",
+          "fromField": null,
+          "toField": "target",
+          "fromTag": "unlabeled",
+          "toTag": "id",
+          "fromScope": "team",
+          "toScope": "unknown"
+        },
+        {
+          "from": "tool:answer_work",
+          "to": "tool:context_aging_recall",
+          "fromField": null,
+          "toField": "callId",
+          "fromTag": "unlabeled",
+          "toTag": "id",
+          "fromScope": "team",
+          "toScope": "session"
+        }
+      ]
+    },
+    {
+      "bridge": "scope-adapter",
+      "implemented": false,
+      "kind": "policy",
+      "signature": "text scope adapter: text:session->repo",
+      "wouldCleanExistingTypeOnlyEdges": 0,
+      "wouldUnlockNewPairs": 94,
+      "edgesRescued": 94,
+      "examples": [
+        {
+          "from": "tool:present",
+          "to": "mcp:github.create_or_update_file",
+          "fromField": "files[].description",
+          "toField": "message",
+          "fromTag": "text",
+          "toTag": "text",
+          "fromScope": "session",
+          "toScope": "repo"
+        },
+        {
+          "from": "tool:present",
+          "to": "mcp:github.delete_file",
+          "fromField": "files[].description",
+          "toField": "message",
+          "fromTag": "text",
+          "toTag": "text",
+          "fromScope": "session",
+          "toScope": "repo"
+        }
+      ]
+    },
+    {
+      "bridge": "path-scope-map",
+      "implemented": true,
+      "kind": "data",
+      "signature": "path: local-file->repo-file",
+      "wouldCleanExistingTypeOnlyEdges": 36,
+      "wouldUnlockNewPairs": 25,
+      "edgesRescued": 61,
+      "examples": [
+        {
+          "from": "tool:edit",
+          "to": "mcp:github.add_comment_to_pending_review",
+          "fromField": "path",
+          "toField": "path",
+          "fromTag": "path",
+          "toTag": "path",
+          "fromScope": "local-file",
+          "toScope": "repo-file"
+        },
+        {
+          "from": "tool:edit",
+          "to": "mcp:github.create_or_update_file",
+          "fromField": "path",
+          "toField": "path",
+          "fromTag": "path",
+          "toTag": "path",
+          "fromScope": "local-file",
+          "toScope": "repo-file"
+        }
+      ]
+    },
+    {
+      "bridge": "path-scope",
+      "implemented": false,
+      "kind": "data",
+      "signature": "path-scope",
+      "wouldCleanExistingTypeOnlyEdges": 27,
+      "wouldUnlockNewPairs": 0,
+      "edgesRescued": 27
+    },
+    {
+      "bridge": "text-to-file-content",
+      "implemented": true,
+      "kind": "data",
+      "signature": "text|content|code -> content|text|code",
+      "wouldCleanExistingTypeOnlyEdges": 3,
+      "wouldUnlockNewPairs": 22,
+      "edgesRescued": 25,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "new_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "node",
+          "toField": "old_string",
+          "fromTag": "content",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ]
+    },
+    {
+      "bridge": "join-string-array",
+      "implemented": false,
+      "kind": "data",
+      "signature": "string[] -> string",
+      "wouldCleanExistingTypeOnlyEdges": 0,
+      "wouldUnlockNewPairs": 10,
+      "edgesRescued": 10,
+      "examples": [
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:glob",
+          "to": "tool:edit",
+          "fromField": "paths",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ]
+    },
+    {
+      "bridge": "serialize-json",
+      "implemented": false,
+      "kind": "data",
+      "signature": "object -> string",
+      "wouldCleanExistingTypeOnlyEdges": 0,
+      "wouldUnlockNewPairs": 9,
+      "edgesRescued": 9,
+      "examples": [
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "new_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:load_workspace_dependencies",
+          "to": "tool:edit",
+          "fromField": "pythonDistributions",
+          "toField": "old_string",
+          "fromTag": "json",
+          "toTag": "text",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ]
+    },
+    {
+      "bridge": "parse-json",
+      "implemented": false,
+      "kind": "data",
+      "signature": "string -> object",
+      "wouldCleanExistingTypeOnlyEdges": 0,
+      "wouldUnlockNewPairs": 7,
+      "edgesRescued": 7,
+      "examples": [
+        {
+          "from": "tool:present",
+          "to": "tool:show_view",
+          "fromField": "files[].description",
+          "toField": "view",
+          "fromTag": "text",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
+        },
+        {
+          "from": "tool:skill",
+          "to": "tool:show_view",
+          "fromField": "content",
+          "toField": "view",
+          "fromTag": "content",
+          "toTag": "url",
+          "fromScope": "session",
+          "toScope": "session"
+        }
+      ]
+    },
+    {
+      "bridge": "join-lines",
+      "implemented": true,
+      "kind": "data",
+      "signature": "array<{number,text}> -> string",
+      "wouldCleanExistingTypeOnlyEdges": 0,
+      "wouldUnlockNewPairs": 2,
+      "edgesRescued": 2,
+      "examples": [
+        {
+          "from": "tool:read",
+          "to": "tool:pwsh",
+          "fromField": "lines",
+          "toField": "command",
+          "fromTag": "json",
+          "toTag": "code",
+          "fromScope": "local",
+          "toScope": "local"
+        },
+        {
+          "from": "tool:read",
+          "to": "tool:write",
+          "fromField": "lines",
+          "toField": "content",
+          "fromTag": "json",
+          "toTag": "content",
+          "fromScope": "local",
+          "toScope": "local"
+        }
+      ]
+    }
+  ]
 }

@@ -273,6 +273,47 @@ const out2 = {
   cleanedTypeOnlyEdges: cleanedPairSet.size,
   projectedClean: projected,
 }
+
+// Which bridge is worth writing next: rank families by how many edges it would
+// rescue (existing type-only edges made clean + new required-field pairs).
+const familyInfo = new Map()
+for (const candidate of list) {
+  const family = bridgeFamily(candidate.bridge)
+  if (!familyInfo.has(family)) {
+    familyInfo.set(family, {
+      kind: candidate.kind,
+      signature: candidate.signature,
+      examples: candidate.examples.slice(0, 2),
+      fieldPairs: 0,
+    })
+  }
+  familyInfo.get(family).fieldPairs += candidate.fieldPairs
+}
+const suggestionFamilies = [...new Set([...familyInfo.keys(), ...edgeCoverage.keys()])]
+const suggestions = suggestionFamilies
+  .map((family) => {
+    const info = familyInfo.get(family)
+    const existing = edgeCoverage.get(family) ?? 0
+    const fresh = newPairsByBridge.get(family) ?? 0
+    return {
+      bridge: family,
+      implemented: IMPLEMENTED.has(family),
+      kind: info?.kind ?? (family.startsWith('scope-adapter') ? 'policy' : 'data'),
+      signature: info?.signature ?? family,
+      wouldCleanExistingTypeOnlyEdges: existing,
+      wouldUnlockNewPairs: fresh,
+      edgesRescued: existing + fresh,
+      ...(info?.examples?.length ? { examples: info.examples } : {}),
+    }
+  })
+  .sort(
+    (a, b) =>
+      b.edgesRescued - a.edgesRescued ||
+      b.wouldCleanExistingTypeOnlyEdges - a.wouldCleanExistingTypeOnlyEdges ||
+      a.bridge.localeCompare(b.bridge),
+  )
+out2.suggestions = suggestions
+
 if (process.argv.includes('--json')) console.log(JSON.stringify(out2, null, 2))
 else {
   console.log(`clean edges ${out.cleanEdges} (exact+semantic), type-only ${out.typeOnlyEdges}`)
@@ -287,5 +328,16 @@ else {
   }
   console.log(`  ${cleanedPairSet.size} type-only edges become clean; ${completablePairs.size} pairs become fully composable`)
   console.log(`  clean connections ${out.cleanEdges} -> ${projected}`)
+  if (process.argv.includes('--suggest')) {
+    console.log('')
+    console.log('suggestions (ranked by edges rescued: existing type-only cleaned + new pairs unlocked):')
+    for (const [index, s] of suggestions.slice(0, 20).entries()) {
+      console.log(
+        `  ${String(index + 1).padStart(2)}. ${String(s.edgesRescued).padStart(3)} edges  ` +
+          `${s.bridge.padEnd(42)} ${s.implemented ? 'implemented' : 'missing    '}  ` +
+          `(cleans ${s.wouldCleanExistingTypeOnlyEdges}, unlocks ${s.wouldUnlockNewPairs})`,
+      )
+    }
+  }
 }
 if (!process.argv.includes('--stdout')) fs.writeFileSync(path.join(ROOT, 'bridges', 'gaps.json'), JSON.stringify(out2, null, 2) + '\n')

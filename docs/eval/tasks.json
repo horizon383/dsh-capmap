@@ -1,11 +1,12 @@
 {
-  "note": "The evaluation smoke task list. Levels follow the four-level framing in docs/EVAL-PLAN.md: single-step, sequential, parallel, graph. `from`/`to` are capability ids; omit `to` for a single-step task. `review` is a human judgement of the path the graph returned: correct | wrong | unclear for a reachable task, unreachable-agreed | unreachable-wrong for one with no path. Never edit a verdict to make a number look better.",
+  "note": "The evaluation smoke task list. Levels follow the four-level framing in docs/EVAL-PLAN.md: single-step, sequential, parallel, graph. `from`/`to` are capability ids; omit `to` for a single-step task. `expect.mode` (single-step | safe | waiver | none) is machine-checked against the computed reachability class. `review` is a human judgement of the path the graph returned: correct | wrong | unclear for a reachable task, unreachable-agreed | unreachable-wrong for one with no path. Never edit a verdict to make a number look better.",
   "tasks": [
     {
       "id": "S1",
       "level": "single-step",
       "goal": "read one local file",
       "from": "tool:read",
+      "expect": { "mode": "single-step" },
       "review": {
         "verdict": "correct",
         "reason": "read exists with a real input schema; its only required field is user-provided, which is exactly what a single-step task is."
@@ -16,9 +17,32 @@
       "level": "single-step",
       "goal": "run a web search",
       "from": "tool:web_search",
+      "expect": { "mode": "single-step" },
       "review": {
         "verdict": "correct",
         "reason": "web_search exists and takes a user-supplied query."
+      }
+    },
+    {
+      "id": "S3",
+      "level": "single-step",
+      "goal": "search the workspace for a pattern",
+      "from": "tool:grep",
+      "expect": { "mode": "single-step" },
+      "review": {
+        "verdict": "correct",
+        "reason": "grep exists with a real input schema; pattern is user-provided, which is all a single-step task needs."
+      }
+    },
+    {
+      "id": "S4",
+      "level": "single-step",
+      "goal": "record a task list for the plan",
+      "from": "tool:todo_write",
+      "expect": { "mode": "single-step" },
+      "review": {
+        "verdict": "correct",
+        "reason": "todo_write is in the ledger with its output schema (restored after the 0.3.0 rescan) and takes a user-provided todos array."
       }
     },
     {
@@ -27,6 +51,7 @@
       "goal": "save a terminal session's visible output to a local file",
       "from": "tool:terminal_read",
       "to": "tool:write",
+      "expect": { "mode": "waiver" },
       "review": {
         "verdict": "wrong",
         "reason": "the only path runs terminal_read -> edit -> write. edit applies a string patch to an existing file, so it cannot receive a terminal dump; it also needs file_path, which nothing fills, and write.content stays missing. The route is graph-plausible and operationally useless."
@@ -38,6 +63,7 @@
       "goal": "search the web, then fetch the page a result points at",
       "from": "tool:web_search",
       "to": "tool:web_fetch",
+      "expect": { "mode": "safe" },
       "review": {
         "verdict": "correct",
         "reason": "exact edge sources[].url (url@external) -> url (url@external), the single required field is filled, and the side effect of the target is network as expected."
@@ -49,6 +75,7 @@
       "goal": "grep a repository and write the matching lines to a file",
       "from": "tool:grep",
       "to": "tool:write",
+      "expect": { "mode": "waiver" },
       "review": {
         "verdict": "wrong",
         "reason": "the semantic edge offers grep.matches[].path, a path to a matched file, as write's target file_path; the matched lines themselves have no edge and content stays missing. Same tag and scope, different meaning."
@@ -60,6 +87,7 @@
       "goal": "read a file and write its content back to disk",
       "from": "tool:read",
       "to": "tool:write",
+      "expect": { "mode": "waiver" },
       "review": {
         "verdict": "wrong",
         "reason": "read.file_path, the source file, is offered as write's target, and write.content is missing, so walking it would truncate the source. This is the join-lines gap that docs/BRIDGE-GAPS.md ranks first."
@@ -71,6 +99,7 @@
       "goal": "list a GitHub repository's issues and comment on one of them",
       "from": "mcp:github.list_issues",
       "to": "mcp:github.add_issue_comment",
+      "expect": { "mode": "none" },
       "review": {
         "verdict": "unreachable-agreed",
         "reason": "list_issues is an MCP tool with no known output schema, so it has no outgoing edge at all; issue_number has no visible producer. Reporting no path is correct."
@@ -82,20 +111,142 @@
       "goal": "read a file from a GitHub repository and update it in place",
       "from": "mcp:github.get_file_contents",
       "to": "mcp:github.create_or_update_file",
+      "expect": { "mode": "none" },
       "review": {
         "verdict": "unreachable-agreed",
         "reason": "get_file_contents has no output schema (the MCP tools/list probe could not read one), so it produces nothing the graph can route. docs/MCP-OUTPUT.md tracks the cause."
       }
     },
     {
-      "id": "G1",
-      "level": "graph",
-      "goal": "find the working directory, open a terminal there, and read what it printed",
-      "from": "tool:working_directory",
+      "id": "Q7",
+      "level": "sequential",
+      "goal": "read a file and patch a string in it",
+      "from": "tool:read",
+      "to": "tool:edit",
+      "expect": { "mode": "safe" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "the semantic edge fills edit.old_string and edit.new_string with the same whole-file text from read.lines[].text, so applying it would replace a file's text with itself; only file_path is a correct hand-off."
+      }
+    },
+    {
+      "id": "Q8",
+      "level": "sequential",
+      "goal": "open a terminal and read what it printed",
+      "from": "tool:terminal_open",
       "to": "tool:terminal_read",
+      "expect": { "mode": "safe" },
       "review": {
         "verdict": "correct",
-        "reason": "cwd (dir@local-dir) -> terminal_open.cwd, then sessionId (id@session) -> terminal_read.sessionId. terminal_open.type has no default and is correctly reported missing, so the task needs one user constant; the route itself is right."
+        "reason": "exact edge sessionId (id@session) -> sessionId; the terminal's required type argument is user-provided. One hop, nothing missing."
+      }
+    },
+    {
+      "id": "Q9",
+      "level": "sequential",
+      "goal": "write a file and then read it back",
+      "from": "tool:write",
+      "to": "tool:read",
+      "expect": { "mode": "safe" },
+      "review": {
+        "verdict": "correct",
+        "reason": "semantic edge write.path (path@local-file) -> read.file_path; read's only required field is filled and the target is a read-only tool."
+      }
+    },
+    {
+      "id": "Q10",
+      "level": "sequential",
+      "goal": "grep for matches and then patch the matching file",
+      "from": "tool:grep",
+      "to": "tool:edit",
+      "expect": { "mode": "safe" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "grep -> read is fine (matches[].path -> file_path), but read -> edit fills old_string and new_string with the same lines[].text; the patch values are not a real old/new pair."
+      }
+    },
+    {
+      "id": "Q11",
+      "level": "sequential",
+      "goal": "read a file and run its text as a shell command",
+      "from": "tool:read",
+      "to": "tool:pwsh",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "the edge maps read.lines[].text to pwsh.description, not pwsh.command; command stays missing (needs --allow-incomplete), and a file's text is not a shell description."
+      }
+    },
+    {
+      "id": "Q12",
+      "level": "sequential",
+      "goal": "read an email and reply to it",
+      "from": "tool:mail_read",
+      "to": "tool:mail_send",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "mail_read's whole text is mapped to mail_send.reply_to, which expects a message uid; to/subject/body are missing and mail_send is a destructive target, so the route needs every waiver."
+      }
+    },
+    {
+      "id": "Q13",
+      "level": "sequential",
+      "goal": "read an image and write a file at its path",
+      "from": "tool:read_image",
+      "to": "tool:write",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "read_image.path is handed to write.file_path (so it would write over the image file) and write.content is missing; the route needs --allow-incomplete."
+      }
+    },
+    {
+      "id": "Q14",
+      "level": "sequential",
+      "goal": "read a background job's output and kill it",
+      "from": "tool:job_output",
+      "to": "tool:job_kill",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "job_output.text maps to job_kill.reason, not job_id; job_id is missing and job_kill is irreversible, so it needs --allow-destructive and --allow-incomplete."
+      }
+    },
+    {
+      "id": "Q15",
+      "level": "sequential",
+      "goal": "find the project root, open a terminal there, and send it a command",
+      "from": "tool:glob",
+      "to": "tool:terminal_send",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "correct",
+        "reason": "glob.root -> terminal_open.cwd (dir@local-dir) then exact sessionId -> terminal_send.sessionId; terminal_open.type and terminal_send.text are user-supplied, which is why the route is waiver-only."
+      }
+    },
+    {
+      "id": "Q16",
+      "level": "sequential",
+      "goal": "open a terminal, load a skill, and submit its instructions as a plan",
+      "from": "tool:terminal_open",
+      "to": "tool:exit_plan_mode",
+      "expect": { "mode": "safe" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "terminal_open.name equals skill.name (both name@session) only by tag; the route then maps skill.content to exit_plan_mode.plan, so it turns a terminal name into a skill name and then into a plan."
+      }
+    },
+    {
+      "id": "G1",
+      "level": "graph",
+      "goal": "find the project root, open a terminal there, and read what it printed",
+      "from": "tool:glob",
+      "to": "tool:terminal_read",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "correct",
+        "reason": "glob.root (dir@local-dir) -> terminal_open.cwd, then exact sessionId (id@session) -> terminal_read.sessionId. terminal_open.type has no default and is reported missing, so the task needs one user constant; the route itself is right."
       }
     },
     {
@@ -104,9 +255,34 @@
       "goal": "list background jobs and kill one of them",
       "from": "tool:job_list",
       "to": "tool:job_kill",
+      "expect": { "mode": "none" },
       "review": {
         "verdict": "unreachable-agreed",
         "reason": "job_list has no consumer: its output schema does not put a job id where job_kill's job_id would take one. The gate would also refuse job_kill in safe mode because it is irreversible, so no path is the right answer."
+      }
+    },
+    {
+      "id": "G3",
+      "level": "graph",
+      "goal": "list a directory, open a terminal there, read its output, and ask the user a question",
+      "from": "tool:glob",
+      "to": "tool:ask_user",
+      "expect": { "mode": "waiver" },
+      "review": {
+        "verdict": "wrong",
+        "reason": "terminal output's text is routed into read_own_chat.around and then into ask_user.detail/question; neither hop carries the value the goal needs and the four-hop route is waiver-only."
+      }
+    },
+    {
+      "id": "G4",
+      "level": "graph",
+      "goal": "search GitHub code and write the result to a file",
+      "from": "mcp:github.search_code",
+      "to": "tool:write",
+      "expect": { "mode": "none" },
+      "review": {
+        "verdict": "unreachable-agreed",
+        "reason": "search_code is an MCP tool with no known output schema, so it has no outgoing edge at all; reporting no path is correct."
       }
     }
   ]

@@ -19,24 +19,32 @@ test('the evaluation smoke report is not stale', () => {
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
 })
 
-test('the smoke covers 10 tasks across all four composition levels', () => {
+test('the smoke covers 20-30 tasks across all four composition levels with checkable expectations', () => {
   const tasks = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'eval', 'tasks.json'), 'utf8')).tasks
-  assert.equal(tasks.length, 10)
+  assert.ok(tasks.length >= 20 && tasks.length <= 30, `task count ${tasks.length} outside 20-30`)
   const levels = new Set(tasks.map((task) => task.level))
   for (const level of ['single-step', 'sequential', 'parallel', 'graph']) assert.ok(levels.has(level), level)
+  const modes = new Set()
   for (const task of tasks) {
     assert.ok(task.review?.verdict, `${task.id} has no reviewed verdict`)
     assert.ok(task.review?.reason, `${task.id} has no review reason`)
+    assert.ok(['single-step', 'safe', 'waiver', 'none'].includes(task.expect?.mode), `${task.id} has no expect.mode`)
+    modes.add(task.expect.mode)
   }
+  for (const mode of ['single-step', 'safe', 'waiver', 'none']) assert.ok(modes.has(mode), `no task expects ${mode}`)
 })
 
 test('reachability and correctness are computed from the graph, not hand-written', () => {
+  const tasks = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'eval', 'tasks.json'), 'utf8')).tasks
   const result = run(['--json'])
   assert.equal(result.status, 0, result.stderr)
   const { summary, records } = JSON.parse(result.stdout)
-  assert.equal(summary.tasks, 10)
-  assert.equal(records.length, 10)
+  assert.equal(summary.tasks, tasks.length)
+  assert.equal(records.length, tasks.length)
   assert.equal(summary.singleStep + summary.multiHop, summary.tasks)
+  // Every declared expectation must match what the graph computed.
+  assert.deepEqual(summary.expectations.mismatches, [])
+  assert.equal(summary.expectations.checked, tasks.length)
   // Safe reachability can never exceed reachability with waivers.
   assert.ok(summary.reachabilityMulti.safe <= summary.reachabilityMulti.any)
   assert.ok(summary.reachabilityMulti.any <= summary.reachabilityMulti.n)

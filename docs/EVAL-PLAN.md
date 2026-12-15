@@ -20,11 +20,13 @@ the graph:
 | single-step | one tool answers the request | capability coverage and a usable input schema | "read one local file" |
 | sequential | A's output feeds B | edge tier, tag/scope match, required fields | `web_search` → `web_fetch` |
 | parallel | two independent producers feed one consumer | whether a task-level value can be assembled, and that the graph is pairwise only | "grep hits plus a directory listing into one file" |
-| graph | a path of 3–4 hops, possibly through a destructive or irreversible target | search, gates, and whether intermediate hops survive `--allow-incomplete` | `working_directory` → `terminal_open` → `terminal_read` |
+| graph | a path of 3–4 hops, possibly through a destructive or irreversible target | search, gates, and whether intermediate hops survive `--allow-incomplete` | `glob` → `terminal_open` → `terminal_read` |
 
 Levels are declared in `docs/eval/tasks.json`; a task states its start and end
-capability and nothing else. Candidate selection is deliberately human here, so
-the smoke measures the graph, not the keyword matcher.
+capability, an expected reachability class (`expect.mode`), and nothing else.
+Candidate selection is deliberately human here, so the smoke measures the graph,
+not the keyword matcher. The run compares `expect.mode` with the computed class
+and reports every mismatch, so a graph change cannot quietly re-score a task.
 
 ## Metrics
 
@@ -96,9 +98,11 @@ task means appending to `tasks.json`, reviewing the route, and re-running.
 
 ## What this smoke is not
 
-- **n = 10, authored against this ledger.** It is a smoke test, not a benchmark
-  result, and no conclusion about DSH capability composition should be drawn from
-  it.
+- **The task list is small and authored against this ledger.** It is a smoke test,
+  not a benchmark result, and no conclusion about DSH capability composition should
+  be drawn from it. Its size and the last numbers are in
+  [eval/smoke-report.md](eval/smoke-report.md), which is generated from the task
+  list; every task carries an `expect.mode` that the run checks.
 - **Nothing is executed.** A route can be correct on paper and fail when walked;
   bridges are offline functions that no task here runs.
 - **Parallelism is approximated.** The graph is pairwise, so a task that needs two
